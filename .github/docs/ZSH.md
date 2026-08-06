@@ -1,74 +1,92 @@
 # 🐚 Zsh Configuration Guide
 
-This document breaks down the custom environment, aliases, and workflows integrated into this dotfile setup.
+This document breaks down the custom environment, aliases, and workflows integrated into this universal dotfiles setup.
 
 ---
 
 ## 🚀 Core Workflows
 
-### 🛠️ Maintenance & Updates
-| Alias | Command | Description |
-| :--- | :--- | :--- |
-| `update` | `sudo pacman -Syu` | Full system & repo synchronization |
-| `paclean` | `sudo pacman -Sc` | Cleans the package cache to save space |
-| `reload` | `source ~/.zshrc` | Hot-reload the shell configuration |
-| `zconf` | `nano ~/.zsh/zshrc` | Quick-edit the main config file |
+### 🛠️ Maintenance & System Updates
 
-### 📂 Navigation (Zoxide)
-We use **Zoxide** instead of standard `cd`. It learns your habits.
-- `cd <folder>`: Standard navigation.
-- `z <fragment>`: Jump to any directory in your history (e.g., `z open` jumps to `~/.opencode/bin`).
-- `zi`: Interactive jump using a fuzzy finder.
+The system auto-detects your package manager (`pacman`, `dnf`, `apt`, `zypper`, `apk`, `xbps`, or `brew`) and routes commands accordingly.
+
+| Command / Alias | Target Command | Description |
+| --- | --- | --- |
+| `update` | `sudo dnf update` / `pacman -Syu` / etc. | Distro-agnostic system & repository synchronization |
+| `paclean` | `sudo dnf autoremove` / `pacman -Sc` | Cleans the package cache and unneeded dependencies |
+| `reload` | `exec zsh` | Performs a clean shell environment reload |
+| `zconf` | `${EDITOR:-nvim} ~/.config/zsh/zshrc` | Quick-edit the main Zsh configuration file |
+
+### 📂 Smart Navigation (Zoxide)
+
+We use **Zoxide** (`z`) as a smart alternative to standard `cd`. It tracks your most used directories over time.
+
+* `cd <folder>`: Standard directory navigation.
+* `z <fragment>`: Jump to any directory in history matching the search string.
+* `zi`: Interactive directory jump using an `fzf` fuzzy finder list.
 
 ---
 
 ## 📦 Modern CLI Replacements
-We've swapped boring legacy tools for faster, colorized alternatives:
 
-- **`ls` / `ll` / `lsh`**: Powered by `eza`. Includes icons and git integration.
-- **`cat`**: Powered by `bat`. Adds syntax highlighting and line numbers.
-- **`top`**: Powered by `btop`. A beautiful system dashboard.
-- **`help`**: Powered by `tldr`. Simplified, example-based man pages.
+Legacy utilities are mapped to faster, colorized tools with sensible fallback aliases:
+
+* **`ls` / `ll` / `la**`: Powered by `eza` (or `lsd`). Includes file icons, colors, and Git status support.
+* **`cat`**: Powered by `bat`. Includes syntax highlighting, paging, and line numbers.
+* **`find` / `fd**`: Powered by `fd-find` (`fd`). Automatically symlinked to `~/.local/bin/fd` on Debian/Ubuntu/Fedora systems.
+* **`grep`**: Powered by `ripgrep` (`rg`). High-performance recursive searching.
+* **`fetch`**: Displays system information using `fastfetch` with custom JSON configs (`~/.config/fastfetch/config.jsonc`).
+* **`prompt`**: Rendered visually using **Starship** initialized via `eval "$(starship init zsh)"`.
 
 ---
 
-## 🔧 Developer Tools
+## 🔧 Developer Tools & Shortcuts
 
 ### 🐙 Git Shortcuts
-Speed up your version control without typing long strings:
-- `gs`: `git status`
-- `ga`: `git add .`
-- `gc "msg"`: `git commit -m`
-- `gp`: `git push`
+
+Speed up your version control workflow:
+
+* `gs`: `git status`
+* `ga`: `git add .`
+* `gc "msg"`: `git commit -m "msg"`
+* `gp`: `git push`
+* `gl`: `git log --oneline --graph --decorate`
 
 ### 🏗️ Dotfiles Management
-Manage this specific repository from any directory:
-- `dots <command>`: Run git commands inside `~/.dotfiles`.
-- `dotpush`: Quickly push your config changes to GitHub.
 
-### 🔑 Security & Identity
-- `copypub`: Copies your `id_ed25519.pub` to the clipboard for easy GitHub linking.
-- `myip`: Displays your local and public IP addresses.
-- `ports`: Lists all active TCP listeners (find what's hogging a port).
+Manage this dotfiles repository from any directory:
+
+* `dots`: Interactively access or edit your `~/.dotfiles` tree.
+* `dotpush`: Stage, commit, and push config modifications directly to GitHub.
+* `./install.sh`: Automated setup script that sanitizes line endings (`LF`), installs missing packages via native package managers, fetches Starship, and creates XDG-compliant symlinks.
+
+### 🔑 Security & Utility Helpers
+
+* `copypub`: Copies your `id_ed25519.pub` public SSH key to the clipboard.
+* `myip`: Displays local interface IPv4 addresses and public IP info.
+* `ports`: Lists active listening network sockets to isolate process conflicts.
 
 ---
 
 ## 🖥️ Terminal Specifics
 
 ### 🐱 Kitty
-- `icat`: Display images directly in the terminal buffer.
-- `kssh`: SSH into remote servers while keeping your Kitty themes/fonts intact.
+
+* `icat`: Display high-resolution images inline within the terminal buffer.
+* `kssh`: SSH into remote servers while preserving Kitty terminal environment capabilities and terminfo.
 
 ### 🐚 Konsole
-- `kprofile <name>`: Open a new Konsole window with a specific profile.
-- `kedit`: Jump straight into the Konsole profile XML files for deep tweaking.
+
+* `kprofile <name>`: Instantly open a new terminal window applying a target profile.
+* `kedit`: Jump directly into Konsole layout configuration files for custom tweaks.
 
 ---
 
-## 🏗️ Path Hierarchy
-The `$PATH` is automatically de-duplicated and prioritized in this order:
-1. `~/.opencode/bin` (Highest Priority)
-2. `pnpm` binaries
-3. `Mise` shims (Java/Python/Node)
-4. `~/.local/bin`
-5. System binaries
+## 🏗️ Path Hierarchy (`$PATH`)
+
+The `$PATH` variable is de-duplicated dynamically on shell initialization in this priority order:
+
+1. `~/.local/bin` (Highest Priority — Local user binaries, Starship, and wrapper symlinks)
+2. `pnpm` global binaries
+3. `Mise` shims (Java / Python / Node versions)
+4. System binaries (`/usr/local/bin`, `/usr/bin`, `/bin`)

@@ -5,3 +5,6 @@
 # System / IDE junk
 .DS_Store
 *.swp
+
+# Credential files
+fastfetch/lastfm.conf

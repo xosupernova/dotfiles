@@ -1,0 +1,74 @@
+name: Cross-Distro Installer CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test-installer:
+    name: Test install.sh on ${{ matrix.os-name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os-name: "Ubuntu (Debian-based)"
+            image: "ubuntu:latest"
+            setup-cmd: "apt-get update -y && apt-get install -y sudo git bash tput"
+
+          - os-name: "Arch Linux"
+            image: "archlinux:latest"
+            setup-cmd: "pacman -Sy --noconfirm sudo git bash ncurses"
+
+          - os-name: "Fedora"
+            image: "fedora:latest"
+            setup-cmd: "dnf install -y sudo git bash ncurses"
+
+    container:
+      image: ${{ matrix.image }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup container environment
+        run: |
+          # Prepare minimal container dependencies required for runner execution
+          ${{ matrix.setup-cmd }}
+
+      - name: Set permissions
+        run: |
+          chmod +x install.sh
+          # Make sure scripts in utils are executable if present
+          if [ -d "utils" ]; then chmod +x utils/* 2>/dev/null || true; fi
+
+      - name: Run install.sh
+        env:
+          TERM: xterm-256color
+        run: |
+          # Execute the installer script
+          ./install.sh
+
+      - name: Verify Environment & Tool Installation
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          echo "Checking installed binaries in PATH..."
+          
+          # Check core tools
+          command -v git >/dev/null 2>&1 && echo "✔ Git found" || exit 1
+          command -v zsh >/dev/null 2>&1 && echo "✔ Zsh found" || exit 1
+          command -v nvim >/dev/null 2>&1 && echo "✔ Neovim found" || exit 1
+          command -v tmux >/dev/null 2>&1 && echo "✔ Tmux found" || exit 1
+
+          # Check alias modern CLI binary fallbacks
+          (command -v bat || command -v batcat) >/dev/null 2>&1 && echo "✔ bat/batcat found" || echo "⚠️ bat missing"
+          (command -v fd || command -v fdfind) >/dev/null 2>&1 && echo "✔ fd/fdfind found" || echo "⚠️ fd missing"
+          
+          # Verify local bin symlinks
+          if [ -d "$HOME/.local/bin" ]; then
+            echo "Local bin directory populated:"
+            ls -la "$HOME/.local/bin"
+          fi

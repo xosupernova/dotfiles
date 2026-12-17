@@ -67,7 +67,7 @@ Modular, distro-agnostic Zsh & KDE Plasma 6 dotfiles managed declaratively with 
 curl -fsSL https://mise.run | sh
 
 # Clone dotfiles, link ~/.config/mise, deploy symlinks, and install tools
-mise bootstrap --from https://github.com/xo_supernova/dotfiles.git \
+mise bootstrap --from https://github.com/xosupernova/dotfiles.git \
   --from-dir ~/.dotfiles \
   --config-dir .config/mise
 ```
@@ -75,12 +75,16 @@ mise bootstrap --from https://github.com/xo_supernova/dotfiles.git \
 ### Option B: Full Cross-Distro Bootstrap (`install.sh`)
 
 ```zsh
-git clone git@github.com:xo_supernova/dotfiles.git ~/.dotfiles
+git clone git@github.com:xosupernova/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 chmod +x install.sh
 ./install.sh
 source ~/.zshrc # or type 'reload'
 ```
+
+### Restoring Encrypted Secrets (`fnox`)
+
+To decrypt `~/.config/fastfetch/spotify.conf` on a new desktop, copy your backed-up age key to `~/.config/fnox/age.txt` (`chmod 600`) and run `mise dot apply`.
 
 ---
 

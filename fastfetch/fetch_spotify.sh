@@ -40,6 +40,8 @@ init() {
        [[ "$TERM" == "xterm-ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]] || \
        [[ -n "$KONSOLE_VERSION" ]]; then
         TERM_TYPE="kitty"
+    elif [[ "${TERM_PROGRAM:-}" == "vscode" ]]; then
+        TERM_TYPE="iterm"
     elif command -v chafa >/dev/null 2>&1; then
         TERM_TYPE="chafa"
     else
@@ -276,7 +278,7 @@ if [[ -n "$ART_URL" ]]; then
     curl -s --max-time 3 "$ART_URL" -o "$CURRENT_COVER" 2>/dev/null
     if [[ -s "$CURRENT_COVER" ]]; then
         HAS_COVER=true
-        if [[ "$TERM_TYPE" != "kitty" ]] && command -v chafa >/dev/null 2>&1; then
+        if [[ "$TERM_TYPE" == "chafa" ]] && command -v chafa >/dev/null 2>&1; then
             chafa "$CURRENT_COVER" --size 34x17 > "$CHAFA_RAW" 2>/dev/null
         fi
     fi
@@ -314,6 +316,8 @@ jq -n --arg playing "$NOW_PLAYING_STR" '{
 
 if [[ "$HAS_COVER" == true ]] && [[ "$TERM_TYPE" == "kitty" ]]; then
     fastfetch -c "$RUNTIME_CONFIG" --logo-type kitty --logo "$CURRENT_COVER" --logo-width 34 --logo-height 17
+elif [[ "$HAS_COVER" == true ]] && [[ "$TERM_TYPE" == "iterm" ]]; then
+    fastfetch -c "$RUNTIME_CONFIG" --logo-type iterm --logo "$CURRENT_COVER" --logo-width 34 --logo-height 17
 elif [[ "$HAS_COVER" == true ]] && [[ -s "$CHAFA_RAW" ]]; then
     fastfetch -c "$RUNTIME_CONFIG" --logo-type raw --logo "$CHAFA_RAW" --logo-width 34 --logo-height 17
 else

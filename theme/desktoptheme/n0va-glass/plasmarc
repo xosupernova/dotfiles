@@ -2,10 +2,7 @@
 enabled=false
 
 [ContrastEffect]
-enabled=true
-contrast=0.35
-intensity=0.60
-saturation=1.65
+enabled=false
 
 [Wallpaper]
 defaultWallpaperTheme=CachyOS-North

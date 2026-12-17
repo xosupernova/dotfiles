@@ -38,8 +38,9 @@ builtin = "history-watch"
 "~/.gitconfig-astralbot" = { source = "../../git/gitconfig-astralbot", mode = "symlink" }
 "~/.ssh/allowed_signers" = { source = "../../git/allowed_signers", mode = "symlink" }
 
-# Encrypted Spotify Web API credentials (decrypted via fnox + ~/.config/fnox/age.txt)
+# Encrypted secret files (decrypted via fnox + ~/.config/fnox/age.txt)
 "~/.config/fastfetch/spotify.conf" = { mode = "fnox", permissions = "0600" }
+"~/.ssh/config" = { mode = "fnox", permissions = "0600" }
 
 # KDE Plasma 6 dark-emerald glass theme suite
 "~/.local/share/plasma/desktoptheme/n0va-glass" = { source = "../../theme/desktoptheme/n0va-glass", mode = "symlink" }
@@ -79,6 +80,14 @@ run = "sh ~/.dotfiles/theme/install.sh --apply-global"
 [tasks."fetch:setup"]
 description = "Configure Spotify Web API credentials for fastfetch"
 run = "zsh ~/.dotfiles/fastfetch/fetch_spotify.sh --setup"
+
+[tasks."ssh:edit"]
+description = "Edit encrypted ~/.ssh/config via fnox and redeploy"
+run = "fnox edit --file ~/.ssh/config && mise dotfiles apply ~/.ssh/config"
+
+[tasks."ssh:hosts"]
+description = "List configured SSH host aliases from ~/.ssh/config"
+run = "awk '/^Host / && $2 !~ /[*?]/ {print $2}' ~/.ssh/config"
 
 [tasks."desktop:setup"]
 description = "Install optional CachyOS/Arch desktop apps and enable Syncthing"

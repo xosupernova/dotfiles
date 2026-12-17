@@ -36,6 +36,7 @@ COLORSCHEME_SRC="$THEME_DIR/color-schemes/N0vaGlassDark.colors"
 MODE="symlink"
 APPLY_MODE="none"
 RELOAD_PLASMA=1
+USE_AURORAE=0
 
 usage() {
     cat <<'EOF'
@@ -43,8 +44,9 @@ Usage: ./theme/install.sh [OPTIONS]
 
 Options:
   --copy           Copy theme packages instead of symlinking
-  --apply          Apply Plasma Style, Aurorae window decoration, and color scheme
+  --apply          Apply Plasma Style, N0vaGlassDark color scheme, and native Breeze window deco
   --apply-global   Apply the full dev.n0va.glass Global Theme (including panel layout)
+  --aurorae        Also apply the custom n0va-glass Aurorae window decoration (optional)
   --no-reload      Install files without reloading plasmashell
   -h, --help       Show this help message
 EOF
@@ -60,6 +62,9 @@ while [ $# -gt 0 ]; do
             ;;
         --apply-global)
             APPLY_MODE="global"
+            ;;
+        --aurorae)
+            USE_AURORAE=1
             ;;
         --no-reload)
             RELOAD_PLASMA=0
@@ -128,12 +133,16 @@ apply_window_decoration() {
     fi
 
     if [ -n "$apply_cmd" ]; then
-        info "Applying Aurorae Window Decoration: __aurorae__svg__n0va-glass..."
-        # Toggle via Breeze first so KWin flushes any cached Aurorae SVG/rc in memory
-        "$apply_cmd" Breeze >/dev/null 2>&1 || true
-        "$apply_cmd" __aurorae__svg__n0va-glass || true
+        if [ "$USE_AURORAE" -eq 1 ]; then
+            info "Applying Aurorae Window Decoration: __aurorae__svg__n0va-glass..."
+            "$apply_cmd" Breeze >/dev/null 2>&1 || true
+            "$apply_cmd" __aurorae__svg__n0va-glass || true
+        else
+            info "Applying native Breeze Window Decoration (inherits N0vaGlassDark colors without Wayland flicker)..."
+            "$apply_cmd" Breeze || true
+        fi
     else
-        warn "plasma-apply-aurorae not found; select 'n0va Glass' in System Settings -> Window Decorations."
+        warn "plasma-apply-aurorae not found; select 'Breeze' in System Settings -> Window Decorations."
     fi
 
     if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && command -v qdbus6 >/dev/null 2>&1; then
@@ -189,7 +198,10 @@ reload_plasmashell() {
     fi
 
     info "Reloading plasmashell..."
-    if command -v kquitapp6 >/dev/null 2>&1 && command -v kstart >/dev/null 2>&1; then
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user list-unit-files plasma-plasmashell.service >/dev/null 2>&1; then
+        systemctl --user restart plasma-plasmashell.service
+        success "Plasma Shell reloaded via systemd."
+    elif command -v kquitapp6 >/dev/null 2>&1 && command -v kstart >/dev/null 2>&1; then
         kquitapp6 plasmashell >/dev/null 2>&1 || true
         sleep 1
         kstart plasmashell >/dev/null 2>&1 &

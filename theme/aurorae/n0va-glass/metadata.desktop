@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=n0va Glass
+Comment=Dark emerald frosted-glass KWin Aurorae window decoration for Plasma 6
+Encoding=UTF-8
+Type=Service
+X-KDE-PluginInfo-Author=n0va
+X-KDE-PluginInfo-Email=me@n0va.dev
+X-KDE-PluginInfo-Name=n0va-glass
+X-KDE-PluginInfo-Version=1.0.0
+X-KDE-PluginInfo-Website=https://n0va.dev
+X-KDE-PluginInfo-License=MIT
+X-KDE-PluginInfo-EnabledByDefault=true

@@ -96,11 +96,21 @@ fi
 DOTFILES_DIR="$HOME/.dotfiles"
 [[ ! -d "$DOTFILES_DIR" ]] && [[ -d "$XDG_CONFIG_HOME/dotfiles" ]] && DOTFILES_DIR="$XDG_CONFIG_HOME/dotfiles"
 
-# Run fastfetch script if present, fallback to standard fastfetch or neofetch
-if [[ -f "$DOTFILES_DIR/fastfetch/fetch_lastfm.sh" ]]; then
-    zsh "$DOTFILES_DIR/fastfetch/fetch_lastfm.sh"
+# Run Spotify-enhanced fastfetch only in local desktop environments; plain fastfetch on headless/SSH
+_is_desktop_env() {
+    [[ -z "${SSH_CONNECTION:-}" && -z "${SSH_TTY:-}" ]] && \
+    [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${XDG_CURRENT_DESKTOP:-}${DESKTOP_SESSION:-}" || "${OSTYPE:-}" == darwin* ]]
+}
+
+if _is_desktop_env && [[ -f "$DOTFILES_DIR/fastfetch/fetch_spotify.sh" ]]; then
+    zsh "$DOTFILES_DIR/fastfetch/fetch_spotify.sh"
 elif command -v fastfetch >/dev/null 2>&1; then
-    fastfetch
+    if [[ -f "$DOTFILES_DIR/fastfetch/config.jsonc" ]]; then
+        fastfetch -c "$DOTFILES_DIR/fastfetch/config.jsonc"
+    else
+        fastfetch
+    fi
 elif command -v neofetch >/dev/null 2>&1; then
     neofetch
 fi
+unfunction _is_desktop_env 2>/dev/null || true

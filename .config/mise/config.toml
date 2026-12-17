@@ -1,0 +1,92 @@
+[settings]
+dotfiles.root = "~/.dotfiles"
+
+[settings.self_update]
+auto = true
+
+[tools]
+antigravity-cli = "latest"
+"aqua:coreos/butane" = "latest"
+ffmpeg = "latest"
+fnox = "latest"
+gh = "latest"
+go = "latest"
+node = "latest"
+pnpm = "latest"
+python = "latest"
+rust = "stable"
+uv = "latest"
+yarn = "latest"
+
+[bootstrap.user]
+login_shell = "zsh"
+
+[bootstrap.services.mise-history]
+builtin = "history-watch"
+
+[dotfiles]
+# Core shell, prompt, and CLI configs
+"~/.zshrc" = { source = "../../zsh/zshrc", mode = "symlink" }
+"~/.config/zsh" = { source = "../../zsh", mode = "symlink" }
+"~/.config/starship.toml" = { source = "../../starship.toml", mode = "symlink" }
+"~/.config/fastfetch" = { source = "../../fastfetch", mode = "symlink-each", exclude = ["*.conf"] }
+"~/.config/fnox/config.toml" = { source = "../../fnox/config.toml", mode = "symlink" }
+
+# Cross-OS Git config template & signing profiles (Bitwarden SSH Agent)
+"~/.gitconfig" = { source = "../../git/gitconfig.tmpl", mode = "template" }
+"~/.gitconfig-personal" = { source = "../../git/gitconfig-personal", mode = "symlink" }
+"~/.gitconfig-astralbot" = { source = "../../git/gitconfig-astralbot", mode = "symlink" }
+"~/.ssh/allowed_signers" = { source = "../../git/allowed_signers", mode = "symlink" }
+
+# Encrypted Spotify Web API credentials (decrypted via fnox + ~/.config/fnox/age.txt)
+"~/.config/fastfetch/spotify.conf" = { mode = "fnox", permissions = "0600" }
+
+# KDE Plasma 6 dark-emerald glass theme suite
+"~/.local/share/plasma/desktoptheme/n0va-glass" = { source = "../../theme/desktoptheme/n0va-glass", mode = "symlink" }
+"~/.local/share/plasma/look-and-feel/dev.n0va.glass" = { source = "../../theme/look-and-feel/dev.n0va.glass", mode = "symlink" }
+"~/.local/share/aurorae/themes/n0va-glass" = { source = "../../theme/aurorae/n0va-glass", mode = "symlink" }
+"~/.local/share/color-schemes/N0vaGlassDark.colors" = { source = "../../theme/color-schemes/N0vaGlassDark.colors", mode = "symlink" }
+
+# Mutable GUI configs tracked in place with versioned local history & rollback
+"~/.config/VSCodium/User/settings.json" = { mode = "track" }
+"~/.config/VSCodium/User/snippets" = { mode = "track" }
+"~/.local/share/konsole" = { mode = "track" }
+
+[tasks."dot:apply"]
+description = "Deploy all dotfiles symlinks, templates, and fnox secrets via mise"
+run = "mise dotfiles apply"
+
+[tasks."dot:diff"]
+description = "Preview pending dotfiles changes"
+run = "mise dotfiles diff"
+
+[tasks."dot:status"]
+description = "Show status of managed dotfiles and tracked GUI config history"
+run = "mise dotfiles status"
+
+[tasks."dot:save"]
+description = "Record a checkpoint of tracked GUI configs (VSCodium, Konsole)"
+run = "mise dotfiles save"
+
+[tasks."theme:apply"]
+description = "Apply n0va-glass Plasma Style, Aurorae window decoration, and color scheme"
+run = "sh ~/.dotfiles/theme/install.sh --apply"
+
+[tasks."theme:apply-global"]
+description = "Apply full dev.n0va.glass Global Theme including ultrawide panel layout"
+run = "sh ~/.dotfiles/theme/install.sh --apply-global"
+
+[tasks."fetch:setup"]
+description = "Configure Spotify Web API credentials for fastfetch"
+run = "zsh ~/.dotfiles/fastfetch/fetch_spotify.sh --setup"
+
+[tasks."desktop:setup"]
+description = "Install optional CachyOS/Arch desktop apps and enable Syncthing"
+run = """
+if command -v pacman >/dev/null 2>&1; then
+    sudo pacman -S --needed --noconfirm fastfetch imagemagick chafa spotify-launcher syncthing
+    systemctl --user enable --now syncthing
+else
+    echo "desktop:setup targets Arch/CachyOS (pacman)."
+fi
+"""

@@ -17,15 +17,15 @@ jobs:
         include:
           - os-name: "Ubuntu (Debian-based)"
             image: "ubuntu:latest"
-            setup-cmd: "apt-get update -y && apt-get install -y sudo git bash tput"
+            setup-cmd: "apt-get update -y && apt-get install -y sudo git bash curl ca-certificates ncurses-bin"
 
           - os-name: "Arch Linux"
             image: "archlinux:latest"
-            setup-cmd: "pacman -Sy --noconfirm sudo git bash ncurses"
+            setup-cmd: "pacman -Sy --noconfirm sudo git bash curl ncurses"
 
           - os-name: "Fedora"
             image: "fedora:latest"
-            setup-cmd: "dnf install -y sudo git bash ncurses"
+            setup-cmd: "dnf install -y sudo git bash curl ncurses"
 
     container:
       image: ${{ matrix.image }}
@@ -42,7 +42,6 @@ jobs:
       - name: Set permissions
         run: |
           chmod +x install.sh
-          # Make sure scripts in utils are executable if present
           if [ -d "utils" ]; then chmod +x utils/* 2>/dev/null || true; fi
 
       - name: Run install.sh
@@ -52,21 +51,55 @@ jobs:
           # Execute the installer script
           ./install.sh
 
-      - name: Verify Environment & Tool Installation
+      - name: Verify Environment, mise & Deployed Dotfiles
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           echo "Checking installed binaries in PATH..."
-          
+
           # Check core tools
           command -v git >/dev/null 2>&1 && echo "✔ Git found" || exit 1
           command -v zsh >/dev/null 2>&1 && echo "✔ Zsh found" || exit 1
           command -v nvim >/dev/null 2>&1 && echo "✔ Neovim found" || exit 1
           command -v tmux >/dev/null 2>&1 && echo "✔ Tmux found" || exit 1
+          command -v jq >/dev/null 2>&1 && echo "✔ jq found" || exit 1
+          command -v mise >/dev/null 2>&1 && echo "✔ mise found ($(mise --version))" || exit 1
 
           # Check alias modern CLI binary fallbacks
           (command -v bat || command -v batcat) >/dev/null 2>&1 && echo "✔ bat/batcat found" || echo "⚠️ bat missing"
           (command -v fd || command -v fdfind) >/dev/null 2>&1 && echo "✔ fd/fdfind found" || echo "⚠️ fd missing"
-          
+
+          # Verify mise-deployed dotfiles
+          echo "Checking deployed dotfiles..."
+          for target in \
+            "$HOME/.zshrc" \
+            "$HOME/.config/zsh/aliases.zsh" \
+            "$HOME/.config/starship.toml" \
+            "$HOME/.config/fastfetch/config.jsonc" \
+            "$HOME/.config/fnox/config.toml" \
+            "$HOME/.gitconfig" \
+            "$HOME/.gitconfig-personal" \
+            "$HOME/.gitconfig-astralbot" \
+            "$HOME/.ssh/allowed_signers" \
+            "$HOME/.local/share/plasma/desktoptheme/n0va-glass/metadata.json" \
+            "$HOME/.local/share/aurorae/themes/n0va-glass/metadata.desktop" \
+            "$HOME/.local/share/color-schemes/N0vaGlassDark.colors"
+          do
+            if [ -e "$target" ]; then
+              echo "✔ $target"
+            else
+              echo "✘ Missing deployed dotfile: $target"
+              exit 1
+            fi
+          done
+
+          # Verify rendered gitconfig uses Linux settings and fallback signingkey
+          grep -q "autocrlf = input" "$HOME/.gitconfig" && echo "✔ Linux autocrlf rendered" || exit 1
+          grep -q "signingkey = ssh-ed25519" "$HOME/.gitconfig" && echo "✔ Fallback signingkey rendered" || exit 1
+
+          # Verify Zsh script syntax
+          zsh -n "$HOME/.zshrc" "$HOME/.config/zsh/aliases.zsh" "$HOME/.config/zsh/init.zsh" "$HOME/.config/zsh/paths.zsh" "$HOME/.config/fastfetch/fetch_spotify.sh"
+          echo "✔ Zsh syntax valid"
+
           # Verify local bin symlinks
           if [ -d "$HOME/.local/bin" ]; then
             echo "Local bin directory populated:"

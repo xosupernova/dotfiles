@@ -1,0 +1,76 @@
+[core]
+{% if os() == "windows" %}
+	autocrlf = true
+	editor = codium --wait
+{% else %}
+	autocrlf = input
+	editor = codium --wait
+{% endif %}
+
+[commit]
+	gpgsign = true
+
+[tag]
+	gpgsign = true
+
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+{% if os() == "windows" %}
+	allowedSignersFile = C:/Users/Nova/.ssh/allowed_signers
+{% else %}
+	allowedSignersFile = {{ env.HOME }}/.ssh/allowed_signers
+{% endif %}
+
+# Fallback identity if working outside managed directories
+[user]
+	name = Nova Chaos
+	email = 34974801+xosupernova@users.noreply.github.com
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG80rUHxZ3DganZszjTMsKMQ0ZWk6vzeeU4fGoCRcRcn
+	useConfigOnly = true
+
+{% if os() == "windows" %}
+# Profile conditional includes (Windows)
+[includeIf "gitdir/i:P:/Projects/Personal/**"]
+	path = ~/.gitconfig-personal
+
+[includeIf "gitdir/i:P:/Projects/AstralBot/**"]
+	path = ~/.gitconfig-astralbot
+
+[includeIf "gitdir/i:P:/Projects/Personal/Astral/**"]
+	path = ~/.gitconfig-astralbot
+
+[safe]
+	directory = P:/Projects/Personal/fluxerbot
+	directory = P:/Projects/Personal/Astral/*
+	directory = P:/Projects/Personal/portfolio
+{% else %}
+# Profile conditional includes (Linux / macOS)
+[includeIf "gitdir:~/Projects/Personal/**"]
+	path = ~/.gitconfig-personal
+
+[includeIf "gitdir:/run/media/nova/P3/Projects/Personal/**"]
+	path = ~/.gitconfig-personal
+
+[includeIf "gitdir:~/Projects/AstralBot/**"]
+	path = ~/.gitconfig-astralbot
+
+[includeIf "gitdir:~/Projects/Personal/Astral/**"]
+	path = ~/.gitconfig-astralbot
+
+[includeIf "gitdir:/run/media/nova/P3/Projects/AstralBot/**"]
+	path = ~/.gitconfig-astralbot
+
+[includeIf "gitdir:/run/media/nova/P3/Projects/Personal/Astral/**"]
+	path = ~/.gitconfig-astralbot
+
+[safe]
+	directory = /run/media/nova/P3/Projects/Personal/fluxerbot
+	directory = /run/media/nova/P3/Projects/Personal/Astral/api
+	directory = /run/media/nova/P3/Projects/Personal/Astral/bot
+	directory = /run/media/nova/P3/Projects/Personal/Astral/cli
+	directory = /run/media/nova/P3/Projects/Personal/Astral/vps
+	directory = /run/media/nova/P3/Projects/Personal/Astral/web
+	directory = /run/media/nova/P3/Projects/Personal/portfolio
+{% endif %}

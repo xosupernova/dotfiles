@@ -1,0 +1,19 @@
+{
+	"KPlugin": {
+		"Authors": [
+			{
+				"Email": "me@n0va.dev",
+				"Name": "n0va"
+			}
+		],
+		"Category": "Plasma Theme",
+		"Description": "Translucent frosted-glass Plasma 6 style with high-blur surfaces and dark emerald accents",
+		"EnabledByDefault": true,
+		"Id": "n0va-glass",
+		"License": "MIT",
+		"Name": "n0va Glass",
+		"Version": "1.0.0",
+		"Website": "https://n0va.dev"
+	},
+	"X-Plasma-API": "5.0"
+}

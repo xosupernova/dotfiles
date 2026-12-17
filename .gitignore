@@ -6,5 +6,7 @@
 .DS_Store
 *.swp
 
-# Credential files
-fastfetch/lastfm.conf
+# Credential & secret key files
+fastfetch/*.conf
+age.txt
+*.age-key

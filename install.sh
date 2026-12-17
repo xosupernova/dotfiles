@@ -2,15 +2,16 @@
 set -eu
 
 # Color constants for terminal output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-PURPLE='\033[0;35m'
-NC='\033[0m'
+ESC=$(printf '\033')
+RED="${ESC}[0;31m"
+GREEN="${ESC}[0;32m"
+BLUE="${ESC}[0;34m"
+PURPLE="${ESC}[0;35m"
+NC="${ESC}[0m"
 
-info()    { printf "${BLUE}[INFO]${NC} %s\n" "$1"; }
-success() { printf "${GREEN}[OK]${NC} %s\n" "$1"; }
-warn()    { printf "${RED}[WARN]${NC} %s\n" "$1"; }
+info()    { printf '%s[INFO]%s %s\n' "$BLUE" "$NC" "$1"; }
+success() { printf '%s[OK]%s %s\n' "$GREEN" "$NC" "$1"; }
+warn()    { printf '%s[WARN]%s %s\n' "$RED" "$NC" "$1"; }
 
 print_banner() {
     cat << "EOF"
@@ -21,7 +22,7 @@ print_banner() {
   ██████╔╝╚██████╔╝   ██║   ██║     ██║███████╗███████╗███████║
   ╚═════╝  ╚═════╝    ╚═╝   ╚═╝     ╚═╝╚══════╝╚══════╝╚══════╝
 EOF
-    printf "${PURPLE}%s${NC}\n\n" "   >>> Cross-Distro Automated Setup & Dotfiles Synchronizer <<<"
+    printf '%s%s%s\n\n' "$PURPLE" "   >>> Cross-Distro Automated Setup & mise Dotfiles Bootstrap <<<" "$NC"
 }
 
 # 1. Path & XDG Setup
@@ -50,68 +51,96 @@ print_banner
 PM=$(detect_pm)
 info "Detected package manager: $PM"
 
-# 3. Install Packages Required by Modern Shell Aliases, Utilities & Scripts
+# 3. Install Base System Packages
+has_desktop_env() {
+    [ -z "${SSH_CONNECTION:-}" ] && [ -z "${SSH_TTY:-}" ] && \
+        [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${XDG_CURRENT_DESKTOP:-}${DESKTOP_SESSION:-}" ]
+}
+
 install_packages() {
-    info "Installing packages required by shell aliases & tools..."
+    info "Installing base packages required by shell aliases & tools..."
+    DESKTOP_EXTRAS=""
+    if has_desktop_env; then
+        info "Desktop environment detected; including fastfetch album-art & clipboard dependencies."
+        DESKTOP_EXTRAS="imagemagick chafa wl-clipboard"
+    fi
 
     case "$PM" in
         pacman)
+            # shellcheck disable=SC2086
             sudo pacman -S --needed --noconfirm \
-                git zsh neovim tmux stow \
-                eza bat zoxide fzf ripgrep fd lsd jq trash-cli
+                git zsh neovim tmux curl fastfetch \
+                eza bat zoxide fzf ripgrep fd lsd jq trash-cli $DESKTOP_EXTRAS
             ;;
         apt)
             sudo apt-get update -y
+            # shellcheck disable=SC2086
             sudo apt-get install -y \
-                git zsh neovim tmux stow \
-                bat fzf ripgrep fd-find zoxide lsd jq trash-cli
-            
+                git zsh neovim tmux curl ca-certificates \
+                bat fzf ripgrep fd-find zoxide lsd jq trash-cli $DESKTOP_EXTRAS
+
             mkdir -p "$LOCAL_BIN"
             command -v fdfind >/dev/null 2>&1 && ln -sf "$(command -v fdfind)" "$LOCAL_BIN/fd"
             command -v batcat >/dev/null 2>&1 && ln -sf "$(command -v batcat)" "$LOCAL_BIN/bat"
             ;;
         dnf)
+            # shellcheck disable=SC2086
             sudo dnf install -y \
-                git zsh neovim tmux stow \
-                eza bat zoxide fzf ripgrep fd-find lsd jq || true
-            
+                git zsh neovim tmux curl fastfetch \
+                eza bat zoxide fzf ripgrep fd-find lsd jq $DESKTOP_EXTRAS || true
+
             mkdir -p "$LOCAL_BIN"
             command -v fdfind >/dev/null 2>&1 && ln -sf "$(command -v fdfind)" "$LOCAL_BIN/fd"
             command -v fd-find >/dev/null 2>&1 && ln -sf "$(command -v fd-find)" "$LOCAL_BIN/fd"
             ;;
         zypper)
+            # shellcheck disable=SC2086
             sudo zypper install -y \
-                git zsh neovim tmux stow \
-                eza bat zoxide fzf ripgrep fd lsd jq
+                git zsh neovim tmux curl fastfetch \
+                eza bat zoxide fzf ripgrep fd lsd jq $DESKTOP_EXTRAS
             ;;
         apk)
+            # shellcheck disable=SC2086
             sudo apk add \
-                git zsh neovim tmux stow \
-                eza bat zoxide fzf ripgrep fd lsd jq
+                git zsh neovim tmux curl fastfetch \
+                eza bat zoxide fzf ripgrep fd lsd jq $DESKTOP_EXTRAS
             ;;
         xbps)
+            # shellcheck disable=SC2086
             sudo xbps-install -Sy \
-                git zsh neovim tmux stow \
-                eza bat zoxide fzf ripgrep fd lsd jq
+                git zsh neovim tmux curl fastfetch \
+                eza bat zoxide fzf ripgrep fd lsd jq $DESKTOP_EXTRAS
             ;;
         brew)
             brew install \
-                git zsh neovim tmux stow \
+                git zsh neovim tmux fastfetch imagemagick chafa \
                 eza bat zoxide fzf ripgrep fd lsd jq trash-cli
             ;;
         *)
             warn "Unknown package manager. Please install dependencies manually:"
-            warn "eza/exa, bat, zoxide, fzf, ripgrep, fd, lsd, jq, trash-cli"
+            warn "git, zsh, curl, fastfetch, eza/exa, bat, zoxide, fzf, ripgrep, fd, lsd, jq, trash-cli"
             ;;
     esac
 }
 
-# 4. Install Starship Prompt Separately
+# 4. Install Starship & mise
 install_starship() {
     if ! command -v starship >/dev/null 2>&1 && [ ! -f "$LOCAL_BIN/starship" ]; then
         info "Installing Starship prompt..."
         curl -sS https://starship.rs/install.sh | sh -s -- -b "$LOCAL_BIN" -y >/dev/null 2>&1 || true
         success "Starship installed to $LOCAL_BIN/starship"
+    fi
+}
+
+install_mise() {
+    if ! command -v mise >/dev/null 2>&1 && [ ! -x "$LOCAL_BIN/mise" ]; then
+        info "Installing mise..."
+        curl -fsSL https://mise.run | sh >/dev/null 2>&1 || true
+        if [ -x "$LOCAL_BIN/mise" ] || command -v mise >/dev/null 2>&1; then
+            success "mise installed."
+        else
+            warn "Failed to install mise; falling back to manual symlinks."
+        fi
     fi
 }
 
@@ -129,53 +158,30 @@ install_fallback_cargo_utils() {
     fi
 }
 
-# 6. Sanitize Line Endings and Link Dotfiles
-link_repo_files() {
-    DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+# 6. Deploy Dotfiles via mise dotfiles (with POSIX symlink fallback)
+deploy_dotfiles() {
+    DOTFILES_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
     XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
     LOCAL_BIN="$HOME/.local/bin"
     mkdir -p "$XDG_CONFIG_HOME" "$LOCAL_BIN"
 
     # Sanitize CRLF line endings on shell scripts
     info "Sanitizing script line endings to LF..."
-    find "$DOTFILES_DIR" -type f \( -name "*.sh" -o -name "*.zsh" -o -name "zshrc" -o -name "*.md" \) -exec sed -i 's/\r$//' {} + 2>/dev/null || true
+    find "$DOTFILES_DIR" -type f \( -name "*.sh" -o -name "*.zsh" -o -name "zshrc" -o -name "*.md" -o -name "*.toml" \) -exec sed -i 's/\r$//' {} + 2>/dev/null || true
 
-    # Link Zsh configuration (~/.config/zsh and ~/.zshrc)
-    if [ -d "$DOTFILES_DIR/zsh" ]; then
-        info "Linking zsh directory to $XDG_CONFIG_HOME/zsh..."
-        ln -snf "$DOTFILES_DIR/zsh" "$XDG_CONFIG_HOME/zsh"
-        
-        if [ -f "$DOTFILES_DIR/zsh/zshrc" ]; then
-            ln -sf "$DOTFILES_DIR/zsh/zshrc" "$HOME/.zshrc"
-        elif [ -f "$DOTFILES_DIR/zsh/.zshrc" ]; then
-            ln -sf "$DOTFILES_DIR/zsh/.zshrc" "$HOME/.zshrc"
-        fi
-    fi
-
-    # Link Fastfetch configuration (~/.config/fastfetch)
-    if [ -d "$DOTFILES_DIR/fastfetch" ]; then
-        info "Linking fastfetch directory to $XDG_CONFIG_HOME/fastfetch..."
-        ln -snf "$DOTFILES_DIR/fastfetch" "$XDG_CONFIG_HOME/fastfetch"
-
-        # Ensure config.jsonc fallback exists inside fastfetch directory
-        if [ ! -f "$DOTFILES_DIR/fastfetch/config.jsonc" ]; then
-            if [ -f "$DOTFILES_DIR/fastfetch/konsole.jsonc" ]; then
-                ln -sf "$DOTFILES_DIR/fastfetch/konsole.jsonc" "$DOTFILES_DIR/fastfetch/config.jsonc"
-            elif [ -f "$DOTFILES_DIR/fastfetch/kitty.jsonc" ]; then
-                ln -sf "$DOTFILES_DIR/fastfetch/kitty.jsonc" "$DOTFILES_DIR/fastfetch/config.jsonc"
-            fi
-        fi
-    fi
-
-    # Link any subdirectories inside .config/ if present
+    # Link ~/.config/mise (and any other entries under .config/) first so mise loads global config
     if [ -d "$DOTFILES_DIR/.config" ]; then
         for config in "$DOTFILES_DIR/.config"/*; do
             [ -e "$config" ] || continue
-            ln -snf "$config" "$XDG_CONFIG_HOME/$(basename "$config")"
+            target="$XDG_CONFIG_HOME/$(basename "$config")"
+            if [ -e "$target" ] && [ ! -L "$target" ]; then
+                rm -rf "$target"
+            fi
+            ln -snf "$config" "$target"
         done
     fi
 
-    # Link Utility scripts into ~/.local/bin
+    # Link utility scripts into ~/.local/bin if present
     if [ -d "$DOTFILES_DIR/utils" ]; then
         info "Linking utility scripts into $LOCAL_BIN..."
         for script in "$DOTFILES_DIR/utils"/*; do
@@ -186,7 +192,50 @@ link_repo_files() {
         done
     fi
 
-    success "Dotfiles linked successfully."
+    # Primary deployment path: mise dotfiles
+    if command -v mise >/dev/null 2>&1; then
+        info "Deploying dotfiles with mise dotfiles apply..."
+        mise trust "$XDG_CONFIG_HOME/mise/config.toml" >/dev/null 2>&1 || true
+
+        # Include mise shims so fnox is discoverable if already installed
+        case ":$PATH:" in
+            *:"$HOME/.local/share/mise/shims":*) ;;
+            *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;
+        esac
+
+        if command -v fnox >/dev/null 2>&1 && { [ -f "$XDG_CONFIG_HOME/fnox/age.txt" ] || [ -n "${FNOX_AGE_KEY_FILE:-}" ] || [ -n "${FNOX_AGE_KEY:-}" ]; }; then
+            mise dotfiles apply --force --yes
+        else
+            info "No fnox age key detected; deploying non-secret dotfiles (add ~/.config/fnox/age.txt and run 'mise dot apply' to decrypt spotify.conf)."
+            mise dotfiles apply --force --yes \
+                "~/.zshrc" \
+                "~/.config/zsh" \
+                "~/.config/starship.toml" \
+                "~/.config/fastfetch" \
+                "~/.config/fnox/config.toml" \
+                "~/.gitconfig" \
+                "~/.gitconfig-personal" \
+                "~/.gitconfig-astralbot" \
+                "~/.ssh/allowed_signers" \
+                "~/.local/share/plasma/desktoptheme/n0va-glass" \
+                "~/.local/share/plasma/look-and-feel/dev.n0va.glass" \
+                "~/.local/share/aurorae/themes/n0va-glass" \
+                "~/.local/share/color-schemes/N0vaGlassDark.colors"
+        fi
+        success "Dotfiles deployed via mise."
+        return 0
+    fi
+
+    # Offline / fallback linking if mise is unavailable
+    warn "mise not found; applying fallback symlinks..."
+    [ -d "$DOTFILES_DIR/zsh" ] && ln -snf "$DOTFILES_DIR/zsh" "$XDG_CONFIG_HOME/zsh"
+    [ -f "$DOTFILES_DIR/zsh/zshrc" ] && ln -sf "$DOTFILES_DIR/zsh/zshrc" "$HOME/.zshrc"
+    [ -f "$DOTFILES_DIR/starship.toml" ] && ln -sf "$DOTFILES_DIR/starship.toml" "$XDG_CONFIG_HOME/starship.toml"
+    [ -d "$DOTFILES_DIR/fastfetch" ] && ln -snf "$DOTFILES_DIR/fastfetch" "$XDG_CONFIG_HOME/fastfetch"
+    if [ -f "$DOTFILES_DIR/theme/install.sh" ]; then
+        sh "$DOTFILES_DIR/theme/install.sh" --no-reload
+    fi
+    success "Dotfiles linked via fallback."
 }
 
 # Execution flow
@@ -195,5 +244,6 @@ install_packages
 set -e
 
 install_starship
+install_mise
 install_fallback_cargo_utils
-link_repo_files
+deploy_dotfiles

@@ -1,0 +1,14 @@
+[AdaptiveTransparency]
+enabled=false
+
+[ContrastEffect]
+enabled=true
+contrast=0.35
+intensity=0.60
+saturation=1.65
+
+[Wallpaper]
+defaultWallpaperTheme=CachyOS-North
+defaultFileSuffix=.png
+defaultWidth=3440
+defaultHeight=1440

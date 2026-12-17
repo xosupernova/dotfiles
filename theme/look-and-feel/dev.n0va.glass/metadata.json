@@ -1,0 +1,18 @@
+{
+	"KPackageStructure": "Plasma/LookAndFeel",
+	"KPlugin": {
+		"Authors": [
+			{
+				"Email": "me@n0va.dev",
+				"Name": "n0va"
+			}
+		],
+		"Category": "Global Themes",
+		"Description": "Translucent frosted-glass KDE Plasma 6 theme suite tailored for ultrawide displays",
+		"Id": "dev.n0va.glass",
+		"License": "MIT",
+		"Name": "n0va Glass",
+		"Version": "1.0.0",
+		"Website": "https://n0va.dev"
+	}
+}

@@ -17,12 +17,6 @@
         "title",
         "separator",
         {
-            "type": "custom",
-            "key": "󰓇 Playing",
-            "keyColor": "green"
-        },
-        "break",
-        {
             "type": "host",
             "key": "󰌢 ",
             "keyColor": "green"

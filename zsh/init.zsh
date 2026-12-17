@@ -18,7 +18,18 @@ elif [[ -x "$HOME/.local/share/mise/bin/mise" ]]; then
     eval "$("$HOME/.local/share/mise/bin/mise" activate zsh)"
 fi
 
-# 3. Starship: Modern, fast, and customizable terminal prompt
+# 3. Bitwarden SSH Agent (local sessions only; preserves forwarded SSH agent over SSH)
+if [[ -z "${SSH_CONNECTION:-}" ]]; then
+    if [[ -S "$HOME/.bitwarden-ssh-agent.sock" ]]; then
+        export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+    elif [[ -S "$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock" ]]; then
+        export SSH_AUTH_SOCK="$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock"
+    elif [[ -S "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock" ]]; then
+        export SSH_AUTH_SOCK="$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+    fi
+fi
+
+# 4. Starship: Modern, fast, and customizable terminal prompt
 # Initialized last to ensure it captures the full environment state
 if command -v starship >/dev/null 2>&1; then
     eval "$(starship init zsh)"

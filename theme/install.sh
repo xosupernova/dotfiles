@@ -1,0 +1,209 @@
+#!/usr/bin/env sh
+set -eu
+
+# ==============================================================================
+# n0va-glass KDE Plasma 6 Theme Suite Installer
+# Installs Plasma Style, Global Theme, Aurorae Window Decoration & Color Scheme
+# ==============================================================================
+
+ESC=$(printf '\033')
+GREEN="${ESC}[0;32m"
+BLUE="${ESC}[0;34m"
+YELLOW="${ESC}[0;33m"
+RED="${ESC}[0;31m"
+NC="${ESC}[0m"
+
+info()    { printf '%s[INFO]%s %s\n' "$BLUE" "$NC" "$1"; }
+success() { printf '%s[OK]%s %s\n' "$GREEN" "$NC" "$1"; }
+warn()    { printf '%s[WARN]%s %s\n' "$YELLOW" "$NC" "$1"; }
+err()     { printf '%s[ERROR]%s %s\n' "$RED" "$NC" "$1" >&2; }
+
+THEME_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+PLASMA_DATA_DIR="$XDG_DATA_HOME/plasma"
+DESKTOPTHEME_DST="$PLASMA_DATA_DIR/desktoptheme/n0va-glass"
+LOOKANDFEEL_DST="$PLASMA_DATA_DIR/look-and-feel/dev.n0va.glass"
+AURORAE_DST="$XDG_DATA_HOME/aurorae/themes/n0va-glass"
+COLORSCHEME_DST="$XDG_DATA_HOME/color-schemes/N0vaGlassDark.colors"
+
+DESKTOPTHEME_SRC="$THEME_DIR/desktoptheme/n0va-glass"
+LOOKANDFEEL_SRC="$THEME_DIR/look-and-feel/dev.n0va.glass"
+AURORAE_SRC="$THEME_DIR/aurorae/n0va-glass"
+COLORSCHEME_SRC="$THEME_DIR/color-schemes/N0vaGlassDark.colors"
+
+MODE="symlink"
+APPLY_MODE="none"
+RELOAD_PLASMA=1
+
+usage() {
+    cat <<'EOF'
+Usage: ./theme/install.sh [OPTIONS]
+
+Options:
+  --copy           Copy theme packages instead of symlinking
+  --apply          Apply Plasma Style, Aurorae window decoration, and color scheme
+  --apply-global   Apply the full dev.n0va.glass Global Theme (including panel layout)
+  --no-reload      Install files without reloading plasmashell
+  -h, --help       Show this help message
+EOF
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --copy)
+            MODE="copy"
+            ;;
+        --apply)
+            APPLY_MODE="style"
+            ;;
+        --apply-global)
+            APPLY_MODE="global"
+            ;;
+        --no-reload)
+            RELOAD_PLASMA=0
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            err "Unknown option: $1"
+            usage
+            exit 1
+            ;;
+    esac
+    shift
+done
+
+install_entry() {
+    src="$1"
+    dst="$2"
+    label="$3"
+
+    if [ ! -e "$src" ]; then
+        err "Missing theme source: $src"
+        exit 1
+    fi
+
+    mkdir -p "$(dirname "$dst")"
+
+    # Prevent nested symlink inside an existing non-symlink directory
+    if [ -L "$dst" ] || [ -e "$dst" ]; then
+        rm -rf "$dst"
+    fi
+
+    if [ "$MODE" = "copy" ]; then
+        cp -R "$src" "$dst"
+        success "Copied $label -> $dst"
+    else
+        ln -snf "$src" "$dst"
+        success "Linked $label -> $dst"
+    fi
+}
+
+clear_plasma_cache() {
+    removed=0
+    for cache_file in \
+        "$XDG_CACHE_HOME"/plasma_theme_n0va-glass*.kcache \
+        "$XDG_CACHE_HOME"/plasma-svgelements-n0va-glass*; do
+        if [ -e "$cache_file" ]; then
+            rm -f "$cache_file"
+            removed=1
+        fi
+    done
+
+    if [ "$removed" -eq 1 ]; then
+        info "Cleared Plasma SVG theme cache for n0va-glass"
+    fi
+}
+
+apply_window_decoration() {
+    apply_cmd=""
+    if [ -x /usr/lib/plasma-apply-aurorae ]; then
+        apply_cmd="/usr/lib/plasma-apply-aurorae"
+    elif command -v kwin-applywindowdecoration >/dev/null 2>&1; then
+        apply_cmd="kwin-applywindowdecoration"
+    fi
+
+    if [ -n "$apply_cmd" ]; then
+        info "Applying Aurorae Window Decoration: __aurorae__svg__n0va-glass..."
+        # Toggle via Breeze first so KWin flushes any cached Aurorae SVG/rc in memory
+        "$apply_cmd" Breeze >/dev/null 2>&1 || true
+        "$apply_cmd" __aurorae__svg__n0va-glass || true
+    else
+        warn "plasma-apply-aurorae not found; select 'n0va Glass' in System Settings -> Window Decorations."
+    fi
+
+    if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && command -v qdbus6 >/dev/null 2>&1; then
+        qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    fi
+}
+
+apply_theme() {
+    if [ "$APPLY_MODE" = "style" ]; then
+        if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+            info "Applying Color Scheme: N0vaGlassDark..."
+            plasma-apply-colorscheme N0vaGlassDark || true
+        fi
+
+        if command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
+            info "Applying Plasma Style: n0va-glass..."
+            plasma-apply-desktoptheme n0va-glass || true
+        else
+            warn "plasma-apply-desktoptheme not found; select 'n0va Glass' in System Settings -> Plasma Style."
+        fi
+
+        apply_window_decoration
+    elif [ "$APPLY_MODE" = "global" ]; then
+        if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+            info "Applying Global Theme: dev.n0va.glass..."
+            plasma-apply-lookandfeel -a dev.n0va.glass || true
+        elif command -v lookandfeeltool >/dev/null 2>&1; then
+            info "Applying Global Theme: dev.n0va.glass..."
+            lookandfeeltool -a dev.n0va.glass || true
+        else
+            warn "plasma-apply-lookandfeel/lookandfeeltool not found; select 'n0va Glass' in System Settings -> Global Theme."
+        fi
+
+        apply_window_decoration
+    fi
+}
+
+reload_plasmashell() {
+    if [ "$RELOAD_PLASMA" -ne 1 ]; then
+        return 0
+    fi
+
+    if [ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
+        return 0
+    fi
+
+    if ! command -v plasmashell >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if ! pgrep -x plasmashell >/dev/null 2>&1; then
+        return 0
+    fi
+
+    info "Reloading plasmashell..."
+    if command -v kquitapp6 >/dev/null 2>&1 && command -v kstart >/dev/null 2>&1; then
+        kquitapp6 plasmashell >/dev/null 2>&1 || true
+        sleep 1
+        kstart plasmashell >/dev/null 2>&1 &
+        success "Plasma Shell reloaded."
+    elif command -v plasmashell >/dev/null 2>&1; then
+        nohup plasmashell --replace >/dev/null 2>&1 &
+        success "Plasma Shell reload triggered."
+    fi
+}
+
+install_entry "$DESKTOPTHEME_SRC" "$DESKTOPTHEME_DST" "Plasma Style (n0va-glass)"
+install_entry "$LOOKANDFEEL_SRC" "$LOOKANDFEEL_DST" "Global Theme (dev.n0va.glass)"
+install_entry "$AURORAE_SRC" "$AURORAE_DST" "Aurorae Window Decoration (n0va-glass)"
+install_entry "$COLORSCHEME_SRC" "$COLORSCHEME_DST" "Color Scheme (N0vaGlassDark)"
+clear_plasma_cache
+apply_theme
+reload_plasmashell

@@ -124,15 +124,10 @@ fi
 # ------------------------------------------------------------------------------
 # Fastfetch / System Info Wrappers
 # ------------------------------------------------------------------------------
-if [ -f "$HOME/.dotfiles/fastfetch/fetch_lastfm.sh" ]; then
-    # Custom Fastfetch display with live Last.fm scrobbling and album art
-    alias fetch="zsh ~/.dotfiles/fastfetch/fetch_lastfm.sh"
-    # Override standard fastfetch with Last.fm artwork wrapper script
-    alias fastfetch="zsh ~/.dotfiles/fastfetch/fetch_lastfm.sh"
-elif [ -f "$HOME/.dotfiles/fastfetch/fetch_spotify.sh" ]; then
-    # Custom Fastfetch display with Spotify metadata integration
+if [ -f "$HOME/.dotfiles/fastfetch/fetch_spotify.sh" ]; then
+    # Custom Fastfetch display with live Spotify playback and album art
     alias fetch="zsh ~/.dotfiles/fastfetch/fetch_spotify.sh"
-    # Override standard fastfetch with Spotify wrapper script
+    # Override standard fastfetch with Spotify artwork wrapper script
     alias fastfetch="zsh ~/.dotfiles/fastfetch/fetch_spotify.sh"
 elif command -v fastfetch >/dev/null 2>&1; then
     # Launch system fastfetch summary

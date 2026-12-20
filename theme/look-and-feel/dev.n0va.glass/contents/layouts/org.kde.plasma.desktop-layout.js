@@ -94,7 +94,7 @@ controlStation.writeConfig("brightness_widget_flat", true);
 controlStation.writeConfig("brightness_widget_thin", true);
 controlStation.writeConfig("brightness_widget_title", false);
 panel.addWidget("org.kde.plasma.digitalclock");
-panel.addWidget("org.kde.plasma.showdesktop");
+panel.addWidget("org.kde.plasma.minimizeall");
 
 const desktopsArray = desktopsForActivity(currentActivity());
 for (let i = 0; i < desktopsArray.length; i++) {

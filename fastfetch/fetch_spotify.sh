@@ -36,19 +36,24 @@ init() {
         exec fastfetch 2>/dev/null || exit 1
     fi
 
-    if [[ "$TERM" == "xterm-kitty" ]] || [[ -n "$KITTY_WINDOW_ID" ]] || \
+    if [[ "${TERM_PROGRAM:-}" == "Tabby" ]]; then
+        TERM_TYPE="chafa"
+        CONFIG_PATH="$FASTFETCH_DIR/tabby.jsonc"
+    elif [[ "$TERM" == "xterm-kitty" ]] || [[ -n "$KITTY_WINDOW_ID" ]] || \
        [[ "$TERM" == "xterm-ghostty" ]] || [[ -n "$GHOSTTY_RESOURCES_DIR" ]] || \
        [[ -n "$KONSOLE_VERSION" ]]; then
         TERM_TYPE="kitty"
+        CONFIG_PATH="$FASTFETCH_DIR/config.jsonc"
     elif [[ "${TERM_PROGRAM:-}" == "vscode" ]]; then
         TERM_TYPE="iterm"
+        CONFIG_PATH="$FASTFETCH_DIR/config.jsonc"
     elif command -v chafa >/dev/null 2>&1; then
         TERM_TYPE="chafa"
+        CONFIG_PATH="$FASTFETCH_DIR/config.jsonc"
     else
         TERM_TYPE="auto"
+        CONFIG_PATH="$FASTFETCH_DIR/config.jsonc"
     fi
-
-    CONFIG_PATH="$FASTFETCH_DIR/config.jsonc"
 }
 
 is_desktop_env() {
@@ -265,6 +270,16 @@ else
     NOW_PLAYING_STR="${RAW_TRACK}"
 fi
 
+# Dynamically truncate based on terminal width so it never wraps over the cover art
+term_cols="${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}"
+# 34 (logo width) + ~16 (padding, " Playing : ", margin) = ~50 columns used
+max_len=$(( term_cols - 50 ))
+(( max_len < 15 )) && max_len=15
+
+if (( ${#NOW_PLAYING_STR} > max_len )); then
+    NOW_PLAYING_STR="${NOW_PLAYING_STR[1,$(( max_len - 3 ))]}..."
+fi
+
 # ------------------------------------------------------------------------------
 # 2. DOWNLOAD ALBUM ART & RENDER FASTFETCH
 # ------------------------------------------------------------------------------
@@ -279,38 +294,51 @@ if [[ -n "$ART_URL" ]]; then
     if [[ -s "$CURRENT_COVER" ]]; then
         HAS_COVER=true
         if [[ "$TERM_TYPE" == "chafa" ]] && command -v chafa >/dev/null 2>&1; then
-            chafa "$CURRENT_COVER" --size 34x17 > "$CHAFA_RAW" 2>/dev/null
+            chafa "$CURRENT_COVER" --size 34x17 --symbols block+border+space-wide-inverted --color-space din99d > "$CHAFA_RAW" 2>/dev/null
         fi
     fi
 fi
 
 # Build dynamic runtime config safely with jq
+# Build dynamic runtime config safely with jq
 jq -n --arg playing "$NOW_PLAYING_STR" '{
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "display": {
         "separator": " : ",
-        "color": "green"
+        "color": {
+            "keys": "#cba6f7",
+            "title": "#cba6f7",
+            "output": "#cdd6f4",
+            "separator": "#6c7086"
+        }
     },
     "modules": [
-        "title",
+        {
+            "type": "title",
+            "color": {
+                "user": "#f5c2e7",
+                "at": "#6c7086",
+                "host": "#cba6f7"
+            }
+        },
         "separator",
         {
             "type": "custom",
             "key": "󰓇 Playing",
-            "keyColor": "green",
+            "keyColor": "#a6e3a1",
             "format": $playing
         },
         "break",
-        { "type": "host", "key": "󰌢 ", "keyColor": "green" },
-        { "type": "os", "key": " ", "keyColor": "green" },
-        { "type": "kernel", "key": "󰒋 ", "keyColor": "green" },
-        { "type": "uptime", "key": "󰔟 ", "keyColor": "green" },
-        { "type": "packages", "key": "󰏗 ", "keyColor": "green" },
-        { "type": "shell", "key": "󰞷 ", "keyColor": "green" },
-        { "type": "terminal", "key": "󰆍 ", "keyColor": "green" },
-        { "type": "cpu", "key": "󰻠 ", "keyColor": "green" },
-        { "type": "gpu", "key": "󰢮 ", "keyColor": "green" },
-        { "type": "memory", "key": "󰍛 ", "keyColor": "green" }
+        { "type": "host", "key": "󰌢 ", "keyColor": "#f38ba8" },
+        { "type": "os", "key": " ", "keyColor": "#fab387" },
+        { "type": "kernel", "key": "󰒋 ", "keyColor": "#f9e2af" },
+        { "type": "uptime", "key": "󰔟 ", "keyColor": "#a6e3a1" },
+        { "type": "packages", "key": "󰏗 ", "keyColor": "#94e2d5" },
+        { "type": "shell", "key": "󰞷 ", "keyColor": "#89dceb" },
+        { "type": "terminal", "key": "󰆍 ", "keyColor": "#74c7ec" },
+        { "type": "cpu", "key": "󰻠 ", "keyColor": "#89b4fa" },
+        { "type": "gpu", "key": "󰢮 ", "keyColor": "#b4befe" },
+        { "type": "memory", "key": "󰍛 ", "keyColor": "#f5c2e7" }
     ]
 }' > "$RUNTIME_CONFIG"
 

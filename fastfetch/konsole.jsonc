@@ -11,60 +11,72 @@
     },
     "display": {
         "separator": " : ",
-        "color": "green"
+        "color": {
+            "keys": "#cba6f7",
+            "title": "#cba6f7",
+            "output": "#cdd6f4",
+            "separator": "#6c7086"
+        }
     },
     "modules": [
-        "title",
+        {
+            "type": "title",
+            "color": {
+                "user": "#f5c2e7",
+                "at": "#6c7086",
+                "host": "#cba6f7"
+            }
+        },
         "separator",
         {
             "type": "host",
             "key": "󰌢 ",
-            "keyColor": "green"
+            "keyColor": "#f38ba8"
         },
         {
             "type": "os",
             "key": " ",
-            "keyColor": "green"
+            "keyColor": "#fab387"
         },
         {
             "type": "kernel",
             "key": "󰒋 ",
-            "keyColor": "green"
+            "keyColor": "#f9e2af"
         },
         {
             "type": "uptime",
             "key": "󰔟 ",
-            "keyColor": "green"
+            "keyColor": "#a6e3a1"
         },
         {
             "type": "packages",
             "key": "󰏗 ",
-            "keyColor": "green"
+            "keyColor": "#94e2d5"
         },
         {
             "type": "shell",
             "key": "󰞷 ",
-            "keyColor": "green"
+            "keyColor": "#89dceb"
         },
         {
             "type": "terminal",
             "key": "󰆍 ",
-            "keyColor": "green"
+            "keyColor": "#74c7ec"
         },
         {
             "type": "cpu",
             "key": "󰻠 ",
-            "keyColor": "green"
+            "keyColor": "#89b4fa"
         },
         {
             "type": "gpu",
             "key": "󰢮 ",
-            "keyColor": "green"
+            "keyColor": "#b4befe"
         },
         {
             "type": "memory",
             "key": "󰍛 ",
-            "keyColor": "green"
+            "keyColor": "#f5c2e7"
         }
     ]
 }

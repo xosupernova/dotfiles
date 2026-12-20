@@ -48,11 +48,40 @@ if [[ -d "$ZSH" ]]; then
         git clone https://github.com/zsh-users/zsh-autosuggestions.git "$ZSH_CUSTOM/plugins/zsh-autosuggestions" 2>/dev/null
     fi
 
+    # Load Catppuccin Mocha for zsh-syntax-highlighting (must be sourced BEFORE oh-my-zsh.sh)
+    CATPPUCCIN_ZSH_THEME="$XDG_CONFIG_HOME/zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh"
+    if [[ ! -f "$CATPPUCCIN_ZSH_THEME" ]]; then
+        mkdir -p "$(dirname "$CATPPUCCIN_ZSH_THEME")"
+        curl -fsSL \
+            https://raw.githubusercontent.com/catppuccin/zsh-syntax-highlighting/main/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh \
+            -o "$CATPPUCCIN_ZSH_THEME" 2>/dev/null
+    fi
+    [[ -f "$CATPPUCCIN_ZSH_THEME" ]] && source "$CATPPUCCIN_ZSH_THEME"
+
     # Source the Oh My Zsh framework
     source "$ZSH/oh-my-zsh.sh"
 else
-    # Fallback if Oh My Zsh isn't installed: default prompt + basic completion
+    # Fallback if Oh My Zsh isn't installed: basic completion + standalone plugins
     autoload -Uz compinit && compinit
+
+    ZSH_PLUGIN_DIR="$XDG_CONFIG_HOME/zsh"
+    mkdir -p "$ZSH_PLUGIN_DIR"
+
+    # Auto-clone plugins if missing
+    [[ ! -d "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting" ]] && \
+        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting" 2>/dev/null
+    [[ ! -d "$ZSH_PLUGIN_DIR/zsh-autosuggestions" ]] && \
+        git clone https://github.com/zsh-users/zsh-autosuggestions.git "$ZSH_PLUGIN_DIR/zsh-autosuggestions" 2>/dev/null
+
+    # Auto-download Catppuccin Mocha theme if missing
+    CATPPUCCIN_ZSH_THEME="$ZSH_PLUGIN_DIR/catppuccin_mocha-zsh-syntax-highlighting.zsh"
+    [[ ! -f "$CATPPUCCIN_ZSH_THEME" ]] && \
+        curl -fsSL https://raw.githubusercontent.com/catppuccin/zsh-syntax-highlighting/main/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh -o "$CATPPUCCIN_ZSH_THEME" 2>/dev/null
+
+    # Load theme BEFORE zsh-syntax-highlighting
+    [[ -f "$CATPPUCCIN_ZSH_THEME" ]] && source "$CATPPUCCIN_ZSH_THEME"
+    [[ -f "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && source "$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+    [[ -f "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && source "$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
 fi
 
 # ------------------------------------------------------------------------------
@@ -82,6 +111,18 @@ load_config() {
 load_config "paths.zsh"    # PATH & Environment variables
 load_config "aliases.zsh"  # Custom Shortcuts & Aliases
 load_config "init.zsh"     # External Tool Initializations (Zoxide, Mise, Starship)
+
+# Yazi wrapper: changes the current working directory on exit
+if command -v yazi >/dev/null 2>&1; then
+    function y() {
+        local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+        yazi "$@" --cwd-file="$tmp"
+        if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+            builtin cd -- "$cwd"
+        fi
+        rm -f -- "$tmp"
+    }
+fi
 
 # Force Starship prompt initialization if starship exists
 if command -v starship >/dev/null 2>&1; then

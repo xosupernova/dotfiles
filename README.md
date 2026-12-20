@@ -123,3 +123,23 @@ Your aliases include built-in fallback detection and dynamic comments accessible
 | `dotedit` | Opens dotfiles directory directly in VSCodium / VS Code |
 
 > **Note:** Requires a [Nerd Font](https://www.nerdfonts.com/) (e.g., JetBrainsMono, FiraCode) installed and selected in your terminal for Starship prompt icons to render properly.
+
+
+## Catppuccin Mocha Migration — Status & TODO
+
+### Done (in current diff)
+- **Starship (`starship.toml`):** Switched to `catppuccin_mocha` palette (all 4 palettes included); styled `character`, `git_branch`, and `directory`.
+- **Fastfetch (`config.jsonc`, `konsole.jsonc`, `tabby.jsonc`):** Updated keys/title/output/separator to Catppuccin Mocha; added `tabby.jsonc` with `chafa`.
+- **Spotify fetch (`fastfetch/fetch_spotify.sh`):** Added Tabby detection, `chafa` `--color-space din99d` flags, dynamic terminal-width truncation, and Mocha colors in `jq` config.
+- **Zsh (`zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh`, `zsh/zshrc`, `zsh/init.zsh`):** Added Mocha syntax-highlighting theme (auto-downloaded if missing), `FZF_DEFAULT_OPTS` with Mocha colors, standalone plugin fallback (no Oh My Zsh), and `y()` yazi wrapper.
+
+### Cleanup (current diff)
+- [ ] Remove duplicate `# Build dynamic runtime config safely with jq` comment in `fastfetch/fetch_spotify.sh`.
+- [ ] Check whether `.config/starship/starship.toml` (only has `[palettes.catppuccin_mocha]`) is needed or duplicates root `starship.toml`.
+
+### TODO
+- [ ] **Tabby config sync (with `fnox`):** Track and sync Tabby's `config.yaml` (`~/.config/tabby/config.yaml` on Linux, `%APPDATA%\Tabby\config.yaml` on Windows) in dotfiles using **`fnox`** to manage any secrets/tokens/SSH credentials before committing.
+- [ ] **GRUB:** Already installed locally—add the Catppuccin Mocha theme config/assets into this dotfiles repo.
+- [ ] **KDE Plasma:** Apply and track Catppuccin Mocha theming.
+- [ ] **Thunderbird:** Apply and track Catppuccin Mocha theming.
+- [ ] **Remaining apps:** Extend Catppuccin Mocha theming across other configured apps in the repo.

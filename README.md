@@ -127,19 +127,18 @@ Your aliases include built-in fallback detection and dynamic comments accessible
 
 ## Catppuccin Mocha Migration — Status & TODO
 
-### Done (in current diff)
+### Done
 - **Starship (`starship.toml`):** Switched to `catppuccin_mocha` palette (all 4 palettes included); styled `character`, `git_branch`, and `directory`.
 - **Fastfetch (`config.jsonc`, `konsole.jsonc`, `tabby.jsonc`):** Updated keys/title/output/separator to Catppuccin Mocha; added `tabby.jsonc` with `chafa`.
 - **Spotify fetch (`fastfetch/fetch_spotify.sh`):** Added Tabby detection, `chafa` `--color-space din99d` flags, dynamic terminal-width truncation, and Mocha colors in `jq` config.
 - **Zsh (`zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh`, `zsh/zshrc`, `zsh/init.zsh`):** Added Mocha syntax-highlighting theme (auto-downloaded if missing), `FZF_DEFAULT_OPTS` with Mocha colors, standalone plugin fallback (no Oh My Zsh), and `y()` yazi wrapper.
-
-### Cleanup (current diff)
-- [ ] Remove duplicate `# Build dynamic runtime config safely with jq` comment in `fastfetch/fetch_spotify.sh`.
-- [ ] Check whether `.config/starship/starship.toml` (only has `[palettes.catppuccin_mocha]`) is needed or duplicates root `starship.toml`.
-
-### TODO
-- [ ] **Tabby config sync (with `fnox`):** Track and sync Tabby's `config.yaml` (`~/.config/tabby/config.yaml` on Linux, `%APPDATA%\Tabby\config.yaml` on Windows) in dotfiles using **`fnox`** to manage any secrets/tokens/SSH credentials before committing.
-- [ ] **GRUB:** Already installed locally—add the Catppuccin Mocha theme config/assets into this dotfiles repo.
-- [ ] **KDE Plasma:** Apply and track Catppuccin Mocha theming.
-- [ ] **Thunderbird:** Apply and track Catppuccin Mocha theming.
-- [ ] **Remaining apps:** Extend Catppuccin Mocha theming across other configured apps in the repo.
+- **Cleanup:**
+  - [x] Removed duplicate `# Build dynamic runtime config safely with jq` comment in `fastfetch/fetch_spotify.sh`.
+  - [x] Removed redundant `.config/starship/starship.toml` (root `starship.toml` is symlinked to `~/.config/starship.toml`).
+  - [x] Added cloned Zsh plugin dirs and `changes.patch` to `.gitignore`.
+- **Apps & System:**
+  - [x] **Tabby config sync (with `fnox`):** Encrypted `~/.config/tabby/config.yaml` in `fnox/config.toml` and wired into `mise` (`mode = "fnox"`, plus `mise run tabby:save` / `mise run tabby:apply-win` for Windows `%APPDATA%\Tabby\config.yaml`).
+  - [x] **GRUB:** Imported `catppuccin-mocha` theme into `grub/themes/catppuccin-mocha/` with `grub/install.sh` (`mise run grub:install`).
+  - [x] **KDE Plasma:** Migrated `n0va-glass` (`N0vaGlassDark.colors`, Plasma Style `colors`, and all 5 frosted-glass SVGs) to Catppuccin Mocha with Mauve/Lavender accents, synced official `Catppuccin-Mocha-Blue` / `CatppuccinMocha-Modern` / `CatppuccinMochaBlue.colors` + `plasma-env/kwin_vram.sh`, and added `mise run theme:cursors` for the Mocha cursor packs.
+  - [x] **Thunderbird:** Imported `catppuccin-mocha-blue` XPI into `thunderbird/extensions/` with `thunderbird/install.sh` (`mise run thunderbird:theme`).
+  - [x] **Remaining apps:** Tracked and symlinked `bat` (`~/.config/bat`), `btop` (`~/.config/btop`), `eza` (`~/.config/eza`), `nano` (`~/.config/nano`), `micro` (`~/.config/micro/{settings.json,colorschemes}`), `yazi` (`~/.config/yazi`), and Konsole (`konsole/Catppuccin-Mocha.colorscheme` + `Profile 1.profile`), alongside tracked VSCodium (`Catppuccin Mocha` theme & icons).

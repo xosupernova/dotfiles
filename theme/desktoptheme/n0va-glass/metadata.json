@@ -7,7 +7,7 @@
 			}
 		],
 		"Category": "Plasma Theme",
-		"Description": "Translucent frosted-glass Plasma 6 style with high-blur surfaces and dark emerald accents",
+		"Description": "Translucent frosted-glass Plasma 6 style with Catppuccin Mocha palette and Mauve accents",
 		"EnabledByDefault": true,
 		"Id": "n0va-glass",
 		"License": "MIT",

@@ -1,0 +1,1 @@
+export KWIN_DISABLE_VULKAN=1

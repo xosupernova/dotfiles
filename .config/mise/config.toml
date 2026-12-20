@@ -30,6 +30,14 @@ builtin = "history-watch"
 "~/.config/zsh" = { source = "../../zsh", mode = "symlink" }
 "~/.config/starship.toml" = { source = "../../starship.toml", mode = "symlink" }
 "~/.config/fastfetch" = { source = "../../fastfetch", mode = "symlink-each", exclude = ["*.conf"] }
+"~/.config/bat" = { source = "../../bat", mode = "symlink" }
+"~/.config/btop" = { source = "../../btop", mode = "symlink" }
+"~/.config/eza" = { source = "../../eza", mode = "symlink" }
+"~/.config/nano" = { source = "../../nano", mode = "symlink" }
+"~/.config/micro/settings.json" = { source = "../../micro/settings.json", mode = "symlink" }
+"~/.config/micro/colorschemes" = { source = "../../micro/colorschemes", mode = "symlink" }
+"~/.config/yazi" = { source = "../../yazi", mode = "symlink" }
+"~/.config/plasma-workspace/env/kwin_vram.sh" = { source = "../../plasma-env/kwin_vram.sh", mode = "symlink" }
 "~/.config/fnox/config.toml" = { source = "../../fnox/config.toml", mode = "symlink" }
 
 # Cross-OS Git config template & signing profiles (Bitwarden SSH Agent)
@@ -41,12 +49,17 @@ builtin = "history-watch"
 # Encrypted secret files (decrypted via fnox + ~/.config/fnox/age.txt)
 "~/.config/fastfetch/spotify.conf" = { mode = "fnox", permissions = "0600" }
 "~/.ssh/config" = { mode = "fnox", permissions = "0600" }
+"~/.config/tabby/config.yaml" = { mode = "fnox", permissions = "0600" }
 
-# KDE Plasma 6 dark-emerald glass theme suite
+# KDE Plasma 6 Catppuccin Mocha glass & official Mocha Blue theme suite
 "~/.local/share/plasma/desktoptheme/n0va-glass" = { source = "../../theme/desktoptheme/n0va-glass", mode = "symlink" }
 "~/.local/share/plasma/look-and-feel/dev.n0va.glass" = { source = "../../theme/look-and-feel/dev.n0va.glass", mode = "symlink" }
+"~/.local/share/plasma/look-and-feel/Catppuccin-Mocha-Blue" = { source = "../../theme/look-and-feel/Catppuccin-Mocha-Blue", mode = "symlink" }
 "~/.local/share/aurorae/themes/n0va-glass" = { source = "../../theme/aurorae/n0va-glass", mode = "symlink" }
+"~/.local/share/aurorae/themes/CatppuccinMocha-Modern" = { source = "../../theme/aurorae/CatppuccinMocha-Modern", mode = "symlink" }
 "~/.local/share/color-schemes/N0vaGlassDark.colors" = { source = "../../theme/color-schemes/N0vaGlassDark.colors", mode = "symlink" }
+"~/.local/share/color-schemes/CatppuccinMochaBlue.colors" = { source = "../../theme/color-schemes/CatppuccinMochaBlue.colors", mode = "symlink" }
+"~/.local/share/konsole/Catppuccin-Mocha.colorscheme" = { source = "../../konsole/Catppuccin-Mocha.colorscheme", mode = "symlink" }
 
 # Mutable GUI configs tracked in place with versioned local history & rollback
 "~/.config/VSCodium/User/settings.json" = { mode = "track" }
@@ -77,6 +90,26 @@ run = "sh ~/.dotfiles/theme/install.sh --apply"
 description = "Apply full dev.n0va.glass Global Theme including ultrawide panel layout"
 run = "sh ~/.dotfiles/theme/install.sh --apply-global"
 
+[tasks."grub:install"]
+description = "Install Catppuccin Mocha GRUB theme and regenerate grub.cfg"
+run = "bash ~/.dotfiles/grub/install.sh"
+
+[tasks."thunderbird:theme"]
+description = "Install Catppuccin Mocha theme XPI into local Thunderbird profile(s)"
+run = "bash ~/.dotfiles/thunderbird/install.sh"
+
+[tasks."theme:cursors"]
+description = "Download and install Catppuccin Mocha cursor packs to ~/.local/share/icons"
+run = """
+mkdir -p ~/.local/share/icons /tmp/catppuccin-cursors
+for variant in blue dark; do
+    curl -fsSL "https://github.com/catppuccin/cursors/releases/latest/download/catppuccin-mocha-${variant}-cursors.zip" -o "/tmp/catppuccin-cursors/${variant}.zip"
+    unzip -oq "/tmp/catppuccin-cursors/${variant}.zip" -d ~/.local/share/icons/
+done
+rm -rf /tmp/catppuccin-cursors
+echo "[OK] Installed catppuccin-mocha-{blue,dark}-cursors."
+"""
+
 [tasks."fetch:setup"]
 description = "Configure Spotify Web API credentials for fastfetch"
 run = "zsh ~/.dotfiles/fastfetch/fetch_spotify.sh --setup"
@@ -88,6 +121,28 @@ run = "fnox edit --file ~/.ssh/config && mise dotfiles apply ~/.ssh/config"
 [tasks."ssh:hosts"]
 description = "List configured SSH host aliases from ~/.ssh/config"
 run = "awk '/^Host / && $2 !~ /[*?]/ {print $2}' ~/.ssh/config"
+
+[tasks."tabby:save"]
+description = "Re-encrypt local Tabby config.yaml into fnox/config.toml"
+run = """
+if [ -n "${APPDATA:-}" ] && [ -f "$APPDATA/Tabby/config.yaml" ]; then
+    fnox set --file ~/.config/tabby/config.yaml --from-file "$APPDATA/Tabby/config.yaml"
+else
+    fnox set --file ~/.config/tabby/config.yaml
+fi
+"""
+
+[tasks."tabby:apply-win"]
+description = "Decrypt Tabby config.yaml to %APPDATA%\\Tabby\\config.yaml on Windows"
+run = """
+if [ -n "${APPDATA:-}" ]; then
+    mkdir -p "$APPDATA/Tabby"
+    fnox files write ~/.config/tabby/config.yaml
+    cp ~/.config/tabby/config.yaml "$APPDATA/Tabby/config.yaml"
+else
+    echo "Not on Windows (APPDATA unset); use 'mise dotfiles apply ~/.config/tabby/config.yaml' on Linux."
+fi
+"""
 
 [tasks."desktop:setup"]
 description = "Install optional CachyOS/Arch desktop apps and enable Syncthing"

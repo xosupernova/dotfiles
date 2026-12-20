@@ -1,10 +1,13 @@
-# Zsh completion cache
+# Zsh completion cache & cloned plugins
 .zcompdump*
 .zsh_history
+zsh/zsh-autosuggestions/
+zsh/zsh-syntax-highlighting/
 
 # System / IDE junk
 .DS_Store
 *.swp
+changes.patch
 
 # Credential & secret key files
 fastfetch/*.conf

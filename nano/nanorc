@@ -1,0 +1,14 @@
+# Catppuccin Mocha UI colors (omitted bg inherits terminal #1e1e2e)
+set titlecolor bold,#cdf
+set statuscolor #cdf
+set errorcolor bold,#112,#f8a
+set selectedcolor #112,#8bf
+set stripecolor ,#334
+set numbercolor #678
+set keycolor #caf
+set functioncolor #aac
+set scrollercolor #557
+set spotlightcolor #112,#fea
+
+# Load built-in syntax highlighting rules
+include "/usr/share/nano/*.nanorc"

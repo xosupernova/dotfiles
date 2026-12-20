@@ -300,7 +300,6 @@ if [[ -n "$ART_URL" ]]; then
 fi
 
 # Build dynamic runtime config safely with jq
-# Build dynamic runtime config safely with jq
 jq -n --arg playing "$NOW_PLAYING_STR" '{
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "display": {

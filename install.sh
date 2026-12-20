@@ -206,12 +206,20 @@ deploy_dotfiles() {
         if command -v fnox >/dev/null 2>&1 && { [ -f "$XDG_CONFIG_HOME/fnox/age.txt" ] || [ -n "${FNOX_AGE_KEY_FILE:-}" ] || [ -n "${FNOX_AGE_KEY:-}" ]; }; then
             mise dotfiles apply --force --yes
         else
-            info "No fnox age key detected; deploying non-secret dotfiles (add ~/.config/fnox/age.txt and run 'mise dot apply' to decrypt spotify.conf)."
+            info "No fnox age key detected; deploying non-secret dotfiles (add ~/.config/fnox/age.txt and run 'mise dot apply' to decrypt spotify.conf, ssh/config, and tabby/config.yaml)."
             mise dotfiles apply --force --yes \
                 "~/.zshrc" \
                 "~/.config/zsh" \
                 "~/.config/starship.toml" \
                 "~/.config/fastfetch" \
+                "~/.config/bat" \
+                "~/.config/btop" \
+                "~/.config/eza" \
+                "~/.config/nano" \
+                "~/.config/micro/settings.json" \
+                "~/.config/micro/colorschemes" \
+                "~/.config/yazi" \
+                "~/.config/plasma-workspace/env/kwin_vram.sh" \
                 "~/.config/fnox/config.toml" \
                 "~/.gitconfig" \
                 "~/.gitconfig-personal" \
@@ -219,8 +227,12 @@ deploy_dotfiles() {
                 "~/.ssh/allowed_signers" \
                 "~/.local/share/plasma/desktoptheme/n0va-glass" \
                 "~/.local/share/plasma/look-and-feel/dev.n0va.glass" \
+                "~/.local/share/plasma/look-and-feel/Catppuccin-Mocha-Blue" \
                 "~/.local/share/aurorae/themes/n0va-glass" \
-                "~/.local/share/color-schemes/N0vaGlassDark.colors"
+                "~/.local/share/aurorae/themes/CatppuccinMocha-Modern" \
+                "~/.local/share/color-schemes/N0vaGlassDark.colors" \
+                "~/.local/share/color-schemes/CatppuccinMochaBlue.colors" \
+                "~/.local/share/konsole/Catppuccin-Mocha.colorscheme"
         fi
         success "Dotfiles deployed via mise."
         return 0

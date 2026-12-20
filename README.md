@@ -1,145 +1,173 @@
-# 🚀 .dotfiles
+# .dotfiles
 
-[![Zsh](https://img.shields.io/badge/Zsh-F15A24?logo=zsh&logoColor=fff)](https://www.zsh.org/)
-[![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)](https://www.linux.org/)
-[![mise](https://img.shields.io/badge/mise-7C3AED?logo=gnubash&logoColor=white)](https://mise.jdx.dev/dotfiles.html)
-[![Prompt](https://img.shields.io/badge/Starship-DD0B78?logo=starship&logoColor=white)](https://starship.rs/)
-[![License](https://img.shields.io/badge/MIT%20License-blue?logo=legal&logoColor=white)](LICENSE)
+[![Catppuccin Mocha](https://img.shields.io/badge/Catppuccin-Mocha-cba6f7?logo=catppuccin&logoColor=cdd6f4&labelColor=1e1e2e)](https://catppuccin.com/)
+[![mise](https://img.shields.io/badge/mise-dotfiles-89b4fa?logo=gnubash&logoColor=1e1e2e&labelColor=1e1e2e)](https://mise.jdx.dev/dotfiles.html)
+[![Zsh](https://img.shields.io/badge/Zsh-a6e3a1?logo=zsh&logoColor=1e1e2e&labelColor=1e1e2e)](https://www.zsh.org/)
+[![Starship](https://img.shields.io/badge/Starship-f5c2e7?logo=starship&logoColor=1e1e2e&labelColor=1e1e2e)](https://starship.rs/)
+[![KDE Plasma 6](https://img.shields.io/badge/KDE%20Plasma-6-b4befe?logo=kde&logoColor=1e1e2e&labelColor=1e1e2e)](https://kde.org/plasma-desktop/)
+[![License](https://img.shields.io/badge/License-MIT-94e2d5?labelColor=1e1e2e)](LICENSE)
 
-Modular, distro-agnostic Zsh & KDE Plasma 6 dotfiles managed declaratively with [`mise dotfiles`](https://mise.jdx.dev/dotfiles.html).
+Modular, cross-distro **Catppuccin Mocha** dotfiles managed declaratively with [`mise dotfiles`](https://mise.jdx.dev/dotfiles.html), [`fnox`](https://fnox.jdx.dev/) (`age`-encrypted secrets), and Bitwarden SSH Agent.
+
+Built to work cleanly on both **CachyOS / Arch KDE Plasma 6 workstations** and **headless Linux servers** (tested in CI on Ubuntu, Arch Linux, Fedora, and **Rocky Linux 9**).
 
 ---
 
-## 📂 Architecture
+## Highlights
+
+- **End-to-end Catppuccin Mocha:** GRUB boot menu, `plasma-login-manager` greeter + 5K wallpapers, custom frosted-glass KDE Plasma 6 theme (`n0va-glass`), Konsole, Tabby, Spicetify (Spotify), Thunderbird, VSCodium, Starship, Fastfetch, Zsh syntax highlighting, `fzf`, `bat`, `btop`, `eza`, `yazi`, `nano`, and `micro`.
+- **Declarative `mise dotfiles`:** Single source of truth in [.config/mise/config.toml](.config/mise/config.toml) for global runtimes/CLIs, symlinks, Tera templates, `fnox` secrets, and versioned GUI config tracking (`mode = "track"`).
+- **Encrypted secrets in Git (`fnox`):** `~/.ssh/config`, `~/.config/fastfetch/spotify.conf`, and `~/.config/tabby/config.yaml` are stored as X25519 `age` ciphertext in [fnox/config.toml](fnox/config.toml) — never in plaintext.
+- **Headless & Rocky Linux safe:** [install.sh](install.sh) auto-detects headless/SSH environments (skipping KDE, Konsole, Spicetify, Spotify, and Tabby), handles Rocky 9's `curl-minimal` + EPEL cleanly, and works without `sudo` in root/container environments.
+
+---
+
+## Architecture
 
 ```text
 .
-├── .config/
-│   └── mise/
-│       └── config.toml       # Global mise tools, [dotfiles] symlinks & tasks
+├── .config/mise/config.toml       # Global mise tools, [dotfiles], bootstrap & tasks
 ├── .github/
 │   ├── workflows/
-│   │   ├── lint.yml          # ShellCheck and Biome CI
-│   │   └── test.yml          # Cross-distro installer CI (Ubuntu, Arch, Fedora)
-│   └── docs/
-│       └── ZSH.md            # 💡 Full Alias & Workflow Cheatsheet
+│   │   ├── lint.yml               # ShellCheck & Biome CI
+│   │   └── test.yml               # Cross-distro CI (Ubuntu, Arch, Fedora, Rocky Linux 9)
+│   └── docs/ZSH.md                # Full Zsh alias & workflow cheatsheet
 ├── zsh/
-│   ├── zshrc                 # Main framework init & persistent history
-│   ├── aliases.zsh           # Interactive aliases & self-documenting viewer
-│   ├── paths.zsh             # PATH & XDG environment exports
-│   └── init.zsh              # External tool integrations (Starship, Zoxide, Mise)
+│   ├── zshrc                      # Zsh core, history, standalone/OMZ plugins & yazi wrapper
+│   ├── aliases.zsh                # Distro-agnostic aliases & interactive 'help' viewer
+│   ├── paths.zsh                  # PATH & XDG exports
+│   ├── init.zsh                   # Zoxide, Mise, Bitwarden SSH Agent, Starship & fzf Mocha
+│   └── catppuccin_mocha-zsh-syntax-highlighting.zsh
 ├── fastfetch/
-│   ├── config.jsonc          # Primary Fastfetch layout configuration
-│   ├── kitty.jsonc           # Fastfetch preset optimized for Kitty
-│   ├── konsole.jsonc         # Fastfetch preset optimized for Konsole
-│   └── fetch_spotify.sh      # Desktop-only Spotify API now-playing & album art
+│   ├── config.jsonc               # Default Catppuccin Mocha fastfetch layout
+│   ├── kitty.jsonc                # Kitty image protocol preset
+│   ├── konsole.jsonc              # Konsole preset
+│   ├── tabby.jsonc                # Tabby chafa preset
+│   └── fetch_spotify.sh           # Desktop-only Spotify Web API now-playing + album art
 ├── fnox/
-│   └── config.toml           # Age-encrypted secret files (public key + ciphertext only)
+│   └── config.toml                # Age-encrypted files (spotify.conf, ssh/config, tabby)
 ├── git/
-│   ├── gitconfig.tmpl        # Cross-OS Git config Tera template (Linux/macOS/Windows)
-│   ├── gitconfig-personal    # Personal Git identity & Bitwarden SSH signing key
-│   ├── gitconfig-astralbot   # AstralBot Git identity & Bitwarden SSH signing key
-│   └── allowed_signers       # Trusted SSH commit signing keys for git verification
+│   ├── gitconfig.tmpl             # Cross-OS Git Tera template (Linux / macOS / Windows)
+│   ├── gitconfig-personal         # Personal identity & Bitwarden SSH signing key
+│   ├── gitconfig-astralbot        # AstralBot identity & Bitwarden SSH signing key
+│   └── allowed_signers            # Trusted SSH signing keys for commit verification
 ├── theme/
-│   ├── aurorae/
-│   │   └── n0va-glass/       # Dark emerald KWin Aurorae window decoration
-│   ├── color-schemes/
-│   │   └── N0vaGlassDark.colors # Matching dark emerald KDE application color scheme
-│   ├── desktoptheme/
-│   │   └── n0va-glass/       # Frosted-glass KDE Plasma 6 Style (SVGs, blur masks, colors)
-│   ├── look-and-feel/
-│   │   └── dev.n0va.glass/   # Ultrawide Global Theme bundle & panel layout
-│   └── install.sh            # Live Plasma/KWin theme applier & plasmashell reloader
-├── starship.toml             # Starship prompt configuration
-├── install.sh                # Cross-distro bootstrap shim (installs deps + mise dot apply)
-├── LICENSE                   # License details
-└── README.md                 # Project documentation
+│   ├── desktoptheme/n0va-glass/   # Frosted-glass Plasma 6 Style (Catppuccin Mocha SVGs)
+│   ├── color-schemes/             # N0vaGlassDark.colors (Mocha) & CatppuccinMochaBlue.colors
+│   ├── aurorae/                   # n0va-glass & CatppuccinMocha-Modern window decorations
+│   ├── look-and-feel/             # dev.n0va.glass & Catppuccin-Mocha-Blue global themes
+│   ├── wallpapers/                # Curated 5K/4K Catppuccin Mocha wallpapers
+│   ├── install.sh                 # Live Plasma 6 theme applier & systemd reloader
+│   └── install-login.sh           # System-wide installer for plasma-login-manager
+├── grub/
+│   ├── themes/catppuccin-mocha/   # Catppuccin Mocha GRUB boot theme
+│   └── install.sh                 # Installs theme & regenerates /boot/grub/grub.cfg
+├── spicetify/Themes/catppuccin/   # Official Catppuccin Mocha Spotify theme (+ slider fix)
+├── thunderbird/
+│   ├── extensions/                # catppuccin-mocha-blue Thunderbird XPI theme
+│   └── install.sh                 # Installs XPI into local Thunderbird profile(s)
+├── konsole/                       # Catppuccin-Mocha.colorscheme
+├── plasma-env/kwin_vram.sh        # KWin Vulkan VRAM tweak (KWIN_DISABLE_VULKAN=1)
+├── bat/                           # Catppuccin Mocha bat config & tmTheme
+├── btop/                          # Catppuccin Mocha btop config & theme
+├── eza/                           # Catppuccin Mocha eza theme.yml
+├── micro/                         # Catppuccin Mocha micro settings & colorschemes
+├── nano/                          # Catppuccin Mocha nanorc
+├── yazi/                          # Catppuccin Mocha yazi flavor & theme.toml
+├── starship.toml                  # Starship prompt (catppuccin_mocha palette)
+└── install.sh                     # Cross-distro bootstrap script
 ```
 
 ---
 
-## 🛠️ Quick Start
+## Quick Start
 
-### Option A: Direct via `mise` (Recommended)
+### Option A: Cross-Distro Bootstrap (`install.sh`) — Recommended
 
-```zsh
-# Install mise if you don't have it yet
+Works on Arch/CachyOS, Ubuntu/Debian, Fedora, **Rocky Linux 9**, openSUSE, Alpine, Void, and macOS:
+
+```sh
+git clone https://github.com/xosupernova/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
+chmod +x install.sh
+./install.sh
+```
+
+- On **headless / SSH machines** (e.g. Rocky Linux servers), only portable CLI, shell, editor, and Git dotfiles are deployed — desktop themes, Spotify, and GUI configs are skipped automatically.
+- On **desktop workstations**, KDE Plasma, Konsole, and Spicetify themes are deployed as well.
+
+### Option B: Direct via `mise bootstrap`
+
+```sh
 curl -fsSL https://mise.run | sh
-
-# Clone dotfiles, link ~/.config/mise, deploy symlinks, and install tools
 mise bootstrap --from https://github.com/xosupernova/dotfiles.git \
   --from-dir ~/.dotfiles \
   --config-dir .config/mise
 ```
 
-### Option B: Full Cross-Distro Bootstrap (`install.sh`)
-
-```zsh
-git clone git@github.com:xosupernova/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
-chmod +x install.sh
-./install.sh
-source ~/.zshrc # or type 'reload'
-```
-
 ### Restoring Encrypted Secrets (`fnox`)
 
-To decrypt `~/.config/fastfetch/spotify.conf` on a new desktop, copy your backed-up age key to `~/.config/fnox/age.txt` (`chmod 600`) and run `mise dot apply`.
+Copy your backed-up `age` private key to `~/.config/fnox/age.txt` (`chmod 600`), then run:
+
+```sh
+mise dot apply
+```
+
+This decrypts `~/.ssh/config`, `~/.config/fastfetch/spotify.conf`, and `~/.config/tabby/config.yaml` with `0600` permissions.
 
 ---
 
-## ⚡ Daily `mise` Workflows & Tasks
+## `mise` Workflows & Tasks
 
-Because `.config/mise/config.toml` is your global `mise` config, these work from any directory:
+Because `.config/mise/config.toml` is linked to `~/.config/mise/config.toml`, these tasks work from any directory:
 
 | Command | Action |
 | --- | --- |
-| `mise dot status` (`mise run dot:status`) | Show status of all managed dotfiles & tracked GUI config history |
+| `mise dot status` (`mise run dot:status`) | Show status of all managed dotfiles & tracked GUI checkpoints |
 | `mise dot diff` (`mise run dot:diff`) | Preview pending dotfile changes |
-| `mise dot apply` (`mise run dot:apply`) | Deploy symlinks, render `~/.gitconfig`, and decrypt `spotify.conf` via `fnox` |
-| `mise dot save` (`mise run dot:save`) | Checkpoint tracked GUI configs (VSCodium settings/snippets, Konsole profiles) |
-| `mise bootstrap` | Set Zsh login shell, enable `mise-history` watcher, deploy dotfiles & tools |
-| `mise install` | Install all global dev runtimes & CLIs (`node`, `python`, `rust`, `go`, `gh`, `fnox`, etc.) |
-| `mise run desktop:setup` | Install CachyOS/Arch desktop extras (`spotify-launcher`, `syncthing`, `imagemagick`, `chafa`, `fastfetch`) |
-| `mise run theme:apply` | Apply `n0va-glass` Plasma Style, Aurorae window decoration, and color scheme |
-| `mise run theme:apply-global` | Apply full `dev.n0va.glass` Global Theme (including ultrawide panel layout) |
-| `mise run fetch:setup` | Manually configure Spotify Web API credentials for `fetch_spotify.sh` |
+| `mise dot apply` (`mise run dot:apply`) | Deploy symlinks, render `~/.gitconfig`, and decrypt `fnox` files |
+| `mise dot save` (`mise run dot:save`) | Checkpoint tracked GUI configs (VSCodium settings/snippets, Konsole) |
+| `mise install` | Install global dev runtimes & CLIs (`node`, `python`, `rust`, `go`, `uv`, `gh`, `fnox`, etc.) |
+| `mise run ssh:hosts` | List configured SSH host aliases from `~/.ssh/config` |
+| `mise run ssh:edit` | Edit encrypted `~/.ssh/config` via `fnox` and redeploy |
+| `mise run tabby:save` | Re-encrypt local Tabby `config.yaml` (Linux or Windows) into `fnox/config.toml` |
+| `mise run tabby:apply-win` | Decrypt Tabby `config.yaml` to `%APPDATA%\Tabby\config.yaml` on Windows |
+| `mise run theme:apply` | Apply `n0va-glass` Mocha Plasma Style, color scheme & reload `plasmashell` |
+| `mise run theme:apply-global` | Apply full `dev.n0va.glass` Global Theme & panel layout |
+| `mise run theme:install-login` | Install Mocha themes, cursors, wallpapers & monitor priority for `plasma-login-manager` |
+| `mise run theme:cursors` | Download & install `catppuccin-mocha-{blue,dark}-cursors` to `~/.local/share/icons` |
+| `mise run grub:install` | Install Catppuccin Mocha GRUB theme & regenerate `/boot/grub/grub.cfg` |
+| `mise run spotify:theme` | Configure Spicetify for `spotify-launcher` and apply Catppuccin Mocha |
+| `mise run thunderbird:theme` | Install `catppuccin-mocha-blue` XPI into local Thunderbird profile(s) |
+| `mise run fetch:setup` | Configure Spotify Web API credentials for `fetch_spotify.sh` |
+| `mise run desktop:setup` | Install Arch/CachyOS desktop extras (`spotify-launcher`, `spicetify-cli`, `syncthing`, `chafa`, `imagemagick`) |
 
 ---
 
-## ⚙️ Quick-Link Shell Aliases
+## Catppuccin Mocha Coverage
 
-Your aliases include built-in fallback detection and dynamic comments accessible anytime in your terminal by running `help` or `aliashelp`:
+| Layer | Components |
+| --- | --- |
+| **Boot & Login** | GRUB (`grub/themes/catppuccin-mocha`), `plasma-login-manager` (`theme/install-login.sh` + 5K Mocha wallpapers) |
+| **Desktop (KDE Plasma 6)** | `n0va-glass` frosted-glass Plasma Style, `N0vaGlassDark` & `CatppuccinMochaBlue` color schemes, `CatppuccinMocha-Modern` Aurorae, Mocha cursors |
+| **Terminals & Editors** | Konsole, Tabby (`fnox`), VSCodium (`mode = "track"`), `micro`, `nano` |
+| **Desktop Apps** | Spotify (Spicetify Catppuccin Mocha), Thunderbird (`catppuccin-mocha-blue` XPI) |
+| **Shell & CLI** | Zsh syntax highlighting, Starship, Fastfetch (+ Spotify now-playing), `fzf`, `bat`, `btop`, `eza`, `yazi` |
+
+---
+
+## Key Shell Aliases
+
+Run `help` or `aliashelp` in any Zsh session for the full interactive cheatsheet (see also [.github/docs/ZSH.md](.github/docs/ZSH.md)):
 
 | Command | Action |
 | --- | --- |
-| `update` | Smart system upgrade (auto-detects `pacman`, `dnf`, `apt`, `brew`, etc.) |
-| `paclean` | Cleans package manager caches and removes orphan dependencies |
-| `help` / `aliashelp` | Launches interactive colorized viewer listing all active hotkeys |
-| `zconf` | Opens main Zsh config file in `$EDITOR` |
-| `reload` | Instantly reloads active Zsh configuration into memory |
-| `copypub` | Copies SSH public key (`id_ed25519.pub`) to clipboard (Wayland / X11 / macOS) |
-| `dots` | Direct `git` access targeting this dotfiles repository |
-| `dotedit` | Opens dotfiles directory directly in VSCodium / VS Code |
+| `update` | Smart system upgrade (auto-detects `pacman`, `dnf`, `apt`, `zypper`, `apk`, `brew`) |
+| `paclean` | Cleans package manager cache and orphaned packages |
+| `reload` | Reloads `~/.zshrc` in place |
+| `zconf` | Opens main Zsh config in `$EDITOR` |
+| `y` | Yazi file manager wrapper that `cd`s into the last directory on exit |
+| `copypub` | Copies SSH public key to clipboard (Wayland / X11 / macOS) |
+| `dots` / `dotpush` / `dotedit` | Git helpers & editor shortcut for `~/.dotfiles` |
 
-> **Note:** Requires a [Nerd Font](https://www.nerdfonts.com/) (e.g., JetBrainsMono, FiraCode) installed and selected in your terminal for Starship prompt icons to render properly.
-
-
-## Catppuccin Mocha Migration — Status & TODO
-
-### Done
-- **Starship (`starship.toml`):** Switched to `catppuccin_mocha` palette (all 4 palettes included); styled `character`, `git_branch`, and `directory`.
-- **Fastfetch (`config.jsonc`, `konsole.jsonc`, `tabby.jsonc`):** Updated keys/title/output/separator to Catppuccin Mocha; added `tabby.jsonc` with `chafa`.
-- **Spotify fetch (`fastfetch/fetch_spotify.sh`):** Added Tabby detection, `chafa` `--color-space din99d` flags, dynamic terminal-width truncation, and Mocha colors in `jq` config.
-- **Zsh (`zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh`, `zsh/zshrc`, `zsh/init.zsh`):** Added Mocha syntax-highlighting theme (auto-downloaded if missing), `FZF_DEFAULT_OPTS` with Mocha colors, standalone plugin fallback (no Oh My Zsh), and `y()` yazi wrapper.
-- **Cleanup:**
-  - [x] Removed duplicate `# Build dynamic runtime config safely with jq` comment in `fastfetch/fetch_spotify.sh`.
-  - [x] Removed redundant `.config/starship/starship.toml` (root `starship.toml` is symlinked to `~/.config/starship.toml`).
-  - [x] Added cloned Zsh plugin dirs and `changes.patch` to `.gitignore`.
-- **Apps & System:**
-  - [x] **Tabby config sync (with `fnox`):** Encrypted `~/.config/tabby/config.yaml` in `fnox/config.toml` and wired into `mise` (`mode = "fnox"`, plus `mise run tabby:save` / `mise run tabby:apply-win` for Windows `%APPDATA%\Tabby\config.yaml`).
-  - [x] **GRUB:** Imported `catppuccin-mocha` theme into `grub/themes/catppuccin-mocha/` with `grub/install.sh` (`mise run grub:install`).
-  - [x] **KDE Plasma & Login Screen:** Migrated `n0va-glass` (`N0vaGlassDark.colors`, Plasma Style `colors`, and all 5 frosted-glass SVGs) to Catppuccin Mocha with Mauve/Lavender accents, synced official `Catppuccin-Mocha-Blue` / `CatppuccinMocha-Modern` / `CatppuccinMochaBlue.colors` + `plasma-env/kwin_vram.sh`, added `mise run theme:cursors`, and added `theme/install-login.sh` (`mise run theme:install-login`) for `plasma-login-manager`.
-  - [x] **Thunderbird:** Imported `catppuccin-mocha-blue` XPI into `thunderbird/extensions/` with `thunderbird/install.sh` (`mise run thunderbird:theme`).
-  - [x] **Spotify (Spicetify):** Installed `spicetify-cli` (`chaotic-aur`), imported official `catppuccin/spicetify` theme into `spicetify/Themes/catppuccin/`, symlinked via `mise`, and applied Mocha (`mise run spotify:theme`).
-  - [x] **Remaining apps:** Tracked and symlinked `bat` (`~/.config/bat`), `btop` (`~/.config/btop`), `eza` (`~/.config/eza`), `nano` (`~/.config/nano`), `micro` (`~/.config/micro/{settings.json,colorschemes}`), `yazi` (`~/.config/yazi`), and Konsole (`konsole/Catppuccin-Mocha.colorscheme` + `Profile 1.profile`), alongside tracked VSCodium (`Catppuccin Mocha` theme & icons).
+> **Note:** Install a [Nerd Font](https://www.nerdfonts.com/) (e.g. `MesloLGS Nerd Font`, `JetBrainsMono Nerd Font`) in your terminal for Starship, Fastfetch, and `eza` icons.

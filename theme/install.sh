@@ -212,10 +212,30 @@ reload_plasmashell() {
     fi
 }
 
+patch_control_station() {
+    cs_dir="$XDG_DATA_HOME/plasma/plasmoids/KdeControlStation/contents/ui"
+    cs_battery="$cs_dir/components/Battery.qml"
+    if [ -f "$cs_battery" ] && grep -q 'batteryControl\.hasBatteries' "$cs_battery"; then
+        sed -i 's/batteryControl\.hasBatteries/batteryControl.hasCumulative/g' "$cs_battery"
+        success "Patched KdeControlStation Battery.qml to hide battery unless a real system battery exists"
+    fi
+
+    cs_flat="$cs_dir/layouts/Flat.qml"
+    if [ -f "$cs_flat" ] && grep -q 'visibleWidgets > 5 ? (root.sectionHeight \* 1.5) :  root.sectionHeight' "$cs_flat"; then
+        sed -i \
+            -e 's|Layout.preferredHeight: visibleWidgets > 5 ? (root.sectionHeight \* 1.5) :  root.sectionHeight|Layout.preferredHeight: visibleWidgets > 5 ? (root.sectionHeight * 1.5) : (visibleWidgets > 1 ? root.sectionHeight : root.sectionHeight * 0.55)|g' \
+            -e 's|Layout.maximumHeight: root.sectionHeight \* 1.5|Layout.maximumHeight: Layout.preferredHeight|g' \
+            -e 's|Layout.maximumHeight: parent.height / 2|Layout.maximumHeight: buttonsColumn.visibleWidgets > 1 ? (parent.height / 2) : parent.height|g' \
+            "$cs_flat"
+        success "Patched KdeControlStation Flat.qml to collapse empty toggle row when <= 4 buttons are shown"
+    fi
+}
+
 install_entry "$DESKTOPTHEME_SRC" "$DESKTOPTHEME_DST" "Plasma Style (n0va-glass)"
 install_entry "$LOOKANDFEEL_SRC" "$LOOKANDFEEL_DST" "Global Theme (dev.n0va.glass)"
 install_entry "$AURORAE_SRC" "$AURORAE_DST" "Aurorae Window Decoration (n0va-glass)"
 install_entry "$COLORSCHEME_SRC" "$COLORSCHEME_DST" "Color Scheme (N0vaGlassDark)"
+patch_control_station
 clear_plasma_cache
 apply_theme
 reload_plasmashell

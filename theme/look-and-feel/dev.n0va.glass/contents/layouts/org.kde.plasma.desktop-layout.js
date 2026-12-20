@@ -74,7 +74,25 @@ if (langIds.indexOf(languageId) !== -1) {
 }
 
 panel.addWidget("org.kde.plasma.systemtray");
-panel.addWidget("KdeControlStation");
+const controlStation = panel.addWidget("KdeControlStation");
+controlStation.currentConfigGroup = [];
+controlStation.writeConfig("popupWidth", 560);
+controlStation.writeConfig("popupHeight", 400);
+controlStation.currentConfigGroup = ["Appearance"];
+controlStation.writeConfig("layout", 2);
+controlStation.writeConfig("transparency", true);
+controlStation.writeConfig("transparencyLevel", 38);
+controlStation.writeConfig("showBorders", true);
+controlStation.writeConfig("animations", true);
+controlStation.writeConfig("darkTheme", "N0vaGlassDark");
+controlStation.writeConfig("showKDEConnect", false);
+controlStation.writeConfig("showNightLight", false);
+controlStation.writeConfig("volume_widget_flat", true);
+controlStation.writeConfig("volume_widget_thin", true);
+controlStation.writeConfig("volume_widget_title", false);
+controlStation.writeConfig("brightness_widget_flat", true);
+controlStation.writeConfig("brightness_widget_thin", true);
+controlStation.writeConfig("brightness_widget_title", false);
 panel.addWidget("org.kde.plasma.digitalclock");
 panel.addWidget("org.kde.plasma.showdesktop");
 

@@ -66,6 +66,7 @@ builtin = "history-watch"
 "~/.config/VSCodium/User/settings.json" = { mode = "track" }
 "~/.config/VSCodium/User/snippets" = { mode = "track" }
 "~/.local/share/konsole" = { mode = "track" }
+"~/.config/plasma-org.kde.plasma.desktop-appletsrc" = { mode = "track" }
 
 [tasks."dot:apply"]
 description = "Deploy all dotfiles symlinks, templates, and fnox secrets via mise"

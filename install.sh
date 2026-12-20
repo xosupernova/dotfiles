@@ -219,6 +219,7 @@ deploy_dotfiles() {
                 "~/.config/micro/settings.json" \
                 "~/.config/micro/colorschemes" \
                 "~/.config/yazi" \
+                "~/.config/spicetify/Themes/catppuccin" \
                 "~/.config/plasma-workspace/env/kwin_vram.sh" \
                 "~/.config/fnox/config.toml" \
                 "~/.gitconfig" \

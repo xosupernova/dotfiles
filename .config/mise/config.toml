@@ -37,6 +37,7 @@ builtin = "history-watch"
 "~/.config/micro/settings.json" = { source = "../../micro/settings.json", mode = "symlink" }
 "~/.config/micro/colorschemes" = { source = "../../micro/colorschemes", mode = "symlink" }
 "~/.config/yazi" = { source = "../../yazi", mode = "symlink" }
+"~/.config/spicetify/Themes/catppuccin" = { source = "../../spicetify/Themes/catppuccin", mode = "symlink" }
 "~/.config/plasma-workspace/env/kwin_vram.sh" = { source = "../../plasma-env/kwin_vram.sh", mode = "symlink" }
 "~/.config/fnox/config.toml" = { source = "../../fnox/config.toml", mode = "symlink" }
 
@@ -98,6 +99,21 @@ run = "bash ~/.dotfiles/grub/install.sh"
 description = "Install Catppuccin Mocha theme XPI into local Thunderbird profile(s)"
 run = "bash ~/.dotfiles/thunderbird/install.sh"
 
+[tasks."spotify:theme"]
+description = "Configure Spicetify for spotify-launcher and apply Catppuccin Mocha"
+run = """
+spicetify config \
+    spotify_path "$HOME/.local/share/spotify-launcher/install/usr/share/spotify" \
+    prefs_path "$HOME/.config/spotify/prefs" \
+    current_theme catppuccin \
+    color_scheme mocha \
+    inject_css 1 \
+    inject_theme_js 1 \
+    replace_colors 1 \
+    overwrite_assets 1
+spicetify backup apply
+"""
+
 [tasks."theme:cursors"]
 description = "Download and install Catppuccin Mocha cursor packs to ~/.local/share/icons"
 run = """
@@ -148,7 +164,7 @@ fi
 description = "Install optional CachyOS/Arch desktop apps and enable Syncthing"
 run = """
 if command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --needed --noconfirm fastfetch imagemagick chafa spotify-launcher syncthing
+    sudo pacman -S --needed --noconfirm fastfetch imagemagick chafa spotify-launcher spicetify-cli syncthing
     systemctl --user enable --now syncthing
 else
     echo "desktop:setup targets Arch/CachyOS (pacman)."

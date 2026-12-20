@@ -7,6 +7,7 @@ zsh/zsh-syntax-highlighting/
 # System / IDE junk
 .DS_Store
 *.swp
+*.kate-swp
 changes.patch
 
 # Credential & secret key files

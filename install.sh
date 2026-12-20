@@ -254,6 +254,7 @@ deploy_dotfiles() {
                 "~/.local/share/aurorae/themes/CatppuccinMocha-Modern" \
                 "~/.local/share/color-schemes/N0vaGlassDark.colors" \
                 "~/.local/share/color-schemes/CatppuccinMochaBlue.colors" \
+                "~/.local/share/icons/cachyos-mocha.svg" \
                 "~/.local/share/konsole/Catppuccin-Mocha.colorscheme"
         else
             info "Headless/SSH environment detected; skipping KDE Plasma, Konsole, and Spicetify desktop targets."

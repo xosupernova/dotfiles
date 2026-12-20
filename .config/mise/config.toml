@@ -60,6 +60,7 @@ builtin = "history-watch"
 "~/.local/share/aurorae/themes/CatppuccinMocha-Modern" = { source = "../../theme/aurorae/CatppuccinMocha-Modern", mode = "symlink" }
 "~/.local/share/color-schemes/N0vaGlassDark.colors" = { source = "../../theme/color-schemes/N0vaGlassDark.colors", mode = "symlink" }
 "~/.local/share/color-schemes/CatppuccinMochaBlue.colors" = { source = "../../theme/color-schemes/CatppuccinMochaBlue.colors", mode = "symlink" }
+"~/.local/share/icons/cachyos-mocha.svg" = { source = "../../theme/icons/cachyos-mocha.svg", mode = "symlink" }
 "~/.local/share/konsole/Catppuccin-Mocha.colorscheme" = { source = "../../konsole/Catppuccin-Mocha.colorscheme", mode = "symlink" }
 
 # Mutable GUI configs tracked in place with versioned local history & rollback

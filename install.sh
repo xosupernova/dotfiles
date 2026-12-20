@@ -239,7 +239,9 @@ deploy_dotfiles() {
             "~/.gitconfig" \
             "~/.gitconfig-personal" \
             "~/.gitconfig-astralbot" \
-            "~/.ssh/allowed_signers"
+            "~/.ssh/allowed_signers" \
+            "~/.ssh/personal-ssh.pub" \
+            "~/.ssh/astral-ssh.pub"
 
         # Deploy desktop-only themes & GUI configs only in local desktop environments
         if has_desktop_env; then

@@ -46,6 +46,8 @@ builtin = "history-watch"
 "~/.gitconfig-personal" = { source = "../../git/gitconfig-personal", mode = "symlink" }
 "~/.gitconfig-astralbot" = { source = "../../git/gitconfig-astralbot", mode = "symlink" }
 "~/.ssh/allowed_signers" = { source = "../../git/allowed_signers", mode = "symlink" }
+"~/.ssh/personal-ssh.pub" = { source = "../../git/personal-ssh.pub", mode = "symlink" }
+"~/.ssh/astral-ssh.pub" = { source = "../../git/astral-ssh.pub", mode = "symlink" }
 
 # Encrypted secret files (decrypted via fnox + ~/.config/fnox/age.txt)
 "~/.config/fastfetch/spotify.conf" = { mode = "fnox", permissions = "0600" }

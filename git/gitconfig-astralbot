@@ -2,3 +2,6 @@
 	name = Nova Chaos
 	email = 34974801+xosupernova@users.noreply.github.com
 	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFT8zabSMBGfnmWiYa1l26qlTOAAhQh8eVhAL3oFIo6q
+
+[core]
+	sshCommand = ssh -i ~/.ssh/astral-ssh.pub -o IdentitiesOnly=yes

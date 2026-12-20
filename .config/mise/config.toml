@@ -91,6 +91,10 @@ run = "sh ~/.dotfiles/theme/install.sh --apply"
 description = "Apply full dev.n0va.glass Global Theme including ultrawide panel layout"
 run = "sh ~/.dotfiles/theme/install.sh --apply-global"
 
+[tasks."theme:install-login"]
+description = "Install Catppuccin Mocha Plasma theme, colors, and cursors for plasma-login-manager"
+run = "bash ~/.dotfiles/theme/install-login.sh"
+
 [tasks."grub:install"]
 description = "Install Catppuccin Mocha GRUB theme and regenerate grub.cfg"
 run = "bash ~/.dotfiles/grub/install.sh"

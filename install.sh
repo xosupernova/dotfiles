@@ -52,6 +52,11 @@ PM=$(detect_pm)
 info "Detected package manager: $PM"
 
 # 3. Install Base System Packages
+SUDO="sudo"
+if [ "$(id -u)" -eq 0 ] || ! command -v sudo >/dev/null 2>&1; then
+    SUDO=""
+fi
+
 has_desktop_env() {
     [ -z "${SSH_CONNECTION:-}" ] && [ -z "${SSH_TTY:-}" ] && \
         [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}${XDG_CURRENT_DESKTOP:-}${DESKTOP_SESSION:-}" ]
@@ -68,14 +73,14 @@ install_packages() {
     case "$PM" in
         pacman)
             # shellcheck disable=SC2086
-            sudo pacman -S --needed --noconfirm \
+            $SUDO pacman -S --needed --noconfirm \
                 git zsh neovim tmux curl fastfetch \
                 eza bat zoxide fzf ripgrep fd lsd jq trash-cli $DESKTOP_EXTRAS
             ;;
         apt)
-            sudo apt-get update -y
+            $SUDO apt-get update -y
             # shellcheck disable=SC2086
-            sudo apt-get install -y \
+            $SUDO apt-get install -y \
                 git zsh neovim tmux curl ca-certificates \
                 bat fzf ripgrep fd-find zoxide lsd jq trash-cli $DESKTOP_EXTRAS
 
@@ -84,10 +89,24 @@ install_packages() {
             command -v batcat >/dev/null 2>&1 && ln -sf "$(command -v batcat)" "$LOCAL_BIN/bat"
             ;;
         dnf)
+            # Core packages guaranteed in BaseOS/AppStream (Rocky / RHEL / Alma / Fedora)
+            # Skip 'curl' if curl-minimal is already present to avoid Rocky 9 package conflicts
+            DNF_CORE="git zsh tmux jq tar unzip"
+            command -v curl >/dev/null 2>&1 || DNF_CORE="$DNF_CORE curl"
             # shellcheck disable=SC2086
-            sudo dnf install -y \
-                git zsh neovim tmux curl fastfetch \
-                eza bat zoxide fzf ripgrep fd-find lsd jq $DESKTOP_EXTRAS || true
+            $SUDO dnf install -y $DNF_CORE || true
+
+            # Enable EPEL on RHEL/Rocky/Alma so modern CLI tools are available
+            if [ -f /etc/os-release ] && grep -qiE 'rocky|almalinux|rhel|centos' /etc/os-release; then
+                info "RHEL-family distro detected; enabling EPEL repository..."
+                $SUDO dnf install -y epel-release || true
+            fi
+
+            # Install optional/modern CLI tools individually so one missing package never aborts dnf
+            # shellcheck disable=SC2086
+            for pkg in neovim fastfetch bat fzf ripgrep fd-find zoxide eza lsd $DESKTOP_EXTRAS; do
+                $SUDO dnf install -y "$pkg" >/dev/null 2>&1 || true
+            done
 
             mkdir -p "$LOCAL_BIN"
             command -v fdfind >/dev/null 2>&1 && ln -sf "$(command -v fdfind)" "$LOCAL_BIN/fd"
@@ -95,19 +114,19 @@ install_packages() {
             ;;
         zypper)
             # shellcheck disable=SC2086
-            sudo zypper install -y \
+            $SUDO zypper install -y \
                 git zsh neovim tmux curl fastfetch \
                 eza bat zoxide fzf ripgrep fd lsd jq $DESKTOP_EXTRAS
             ;;
         apk)
             # shellcheck disable=SC2086
-            sudo apk add \
+            $SUDO apk add \
                 git zsh neovim tmux curl fastfetch \
                 eza bat zoxide fzf ripgrep fd lsd jq $DESKTOP_EXTRAS
             ;;
         xbps)
             # shellcheck disable=SC2086
-            sudo xbps-install -Sy \
+            $SUDO xbps-install -Sy \
                 git zsh neovim tmux curl fastfetch \
                 eza bat zoxide fzf ripgrep fd lsd jq $DESKTOP_EXTRAS
             ;;
@@ -203,29 +222,31 @@ deploy_dotfiles() {
             *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;
         esac
 
-        if command -v fnox >/dev/null 2>&1 && { [ -f "$XDG_CONFIG_HOME/fnox/age.txt" ] || [ -n "${FNOX_AGE_KEY_FILE:-}" ] || [ -n "${FNOX_AGE_KEY:-}" ]; }; then
-            mise dotfiles apply --force --yes
-        else
-            info "No fnox age key detected; deploying non-secret dotfiles (add ~/.config/fnox/age.txt and run 'mise dot apply' to decrypt spotify.conf, ssh/config, and tabby/config.yaml)."
+        # Always deploy portable CLI, shell, editor, and Git dotfiles (safe on headless servers like Rocky Linux)
+        mise dotfiles apply --force --yes \
+            "~/.zshrc" \
+            "~/.config/zsh" \
+            "~/.config/starship.toml" \
+            "~/.config/fastfetch" \
+            "~/.config/bat" \
+            "~/.config/btop" \
+            "~/.config/eza" \
+            "~/.config/nano" \
+            "~/.config/micro/settings.json" \
+            "~/.config/micro/colorschemes" \
+            "~/.config/yazi" \
+            "~/.config/fnox/config.toml" \
+            "~/.gitconfig" \
+            "~/.gitconfig-personal" \
+            "~/.gitconfig-astralbot" \
+            "~/.ssh/allowed_signers"
+
+        # Deploy desktop-only themes & GUI configs only in local desktop environments
+        if has_desktop_env; then
+            info "Desktop environment detected; deploying KDE Plasma, Konsole, and Spicetify configs..."
             mise dotfiles apply --force --yes \
-                "~/.zshrc" \
-                "~/.config/zsh" \
-                "~/.config/starship.toml" \
-                "~/.config/fastfetch" \
-                "~/.config/bat" \
-                "~/.config/btop" \
-                "~/.config/eza" \
-                "~/.config/nano" \
-                "~/.config/micro/settings.json" \
-                "~/.config/micro/colorschemes" \
-                "~/.config/yazi" \
                 "~/.config/spicetify/Themes/catppuccin" \
                 "~/.config/plasma-workspace/env/kwin_vram.sh" \
-                "~/.config/fnox/config.toml" \
-                "~/.gitconfig" \
-                "~/.gitconfig-personal" \
-                "~/.gitconfig-astralbot" \
-                "~/.ssh/allowed_signers" \
                 "~/.local/share/plasma/desktoptheme/n0va-glass" \
                 "~/.local/share/plasma/look-and-feel/dev.n0va.glass" \
                 "~/.local/share/plasma/look-and-feel/Catppuccin-Mocha-Blue" \
@@ -234,6 +255,20 @@ deploy_dotfiles() {
                 "~/.local/share/color-schemes/N0vaGlassDark.colors" \
                 "~/.local/share/color-schemes/CatppuccinMochaBlue.colors" \
                 "~/.local/share/konsole/Catppuccin-Mocha.colorscheme"
+        else
+            info "Headless/SSH environment detected; skipping KDE Plasma, Konsole, and Spicetify desktop targets."
+        fi
+
+        # Decrypt fnox secrets when age key is present
+        if command -v fnox >/dev/null 2>&1 && { [ -f "$XDG_CONFIG_HOME/fnox/age.txt" ] || [ -n "${FNOX_AGE_KEY_FILE:-}" ] || [ -n "${FNOX_AGE_KEY:-}" ]; }; then
+            mise dotfiles apply --force --yes "~/.ssh/config"
+            if has_desktop_env; then
+                mise dotfiles apply --force --yes \
+                    "~/.config/fastfetch/spotify.conf" \
+                    "~/.config/tabby/config.yaml"
+            fi
+        else
+            info "No fnox age key detected; skipping encrypted targets (add ~/.config/fnox/age.txt and run 'mise dot apply' to decrypt)."
         fi
         success "Dotfiles deployed via mise."
         return 0

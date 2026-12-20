@@ -27,6 +27,10 @@ jobs:
             image: "fedora:latest"
             setup-cmd: "dnf install -y sudo git bash curl ncurses"
 
+          - os-name: "Rocky Linux 9"
+            image: "rockylinux:9"
+            setup-cmd: "dnf install -y sudo git bash ncurses"
+
     container:
       image: ${{ matrix.image }}
 
@@ -68,21 +72,24 @@ jobs:
           (command -v bat || command -v batcat) >/dev/null 2>&1 && echo "✔ bat/batcat found" || echo "⚠️ bat missing"
           (command -v fd || command -v fdfind) >/dev/null 2>&1 && echo "✔ fd/fdfind found" || echo "⚠️ fd missing"
 
-          # Verify mise-deployed dotfiles
+          # Verify mise-deployed CLI/shell dotfiles (desktop-only KDE/Spicetify targets are skipped on headless)
           echo "Checking deployed dotfiles..."
           for target in \
             "$HOME/.zshrc" \
             "$HOME/.config/zsh/aliases.zsh" \
             "$HOME/.config/starship.toml" \
             "$HOME/.config/fastfetch/config.jsonc" \
+            "$HOME/.config/bat/config" \
+            "$HOME/.config/btop/btop.conf" \
+            "$HOME/.config/eza/theme.yml" \
+            "$HOME/.config/nano/nanorc" \
+            "$HOME/.config/micro/settings.json" \
+            "$HOME/.config/yazi/theme.toml" \
             "$HOME/.config/fnox/config.toml" \
             "$HOME/.gitconfig" \
             "$HOME/.gitconfig-personal" \
             "$HOME/.gitconfig-astralbot" \
-            "$HOME/.ssh/allowed_signers" \
-            "$HOME/.local/share/plasma/desktoptheme/n0va-glass/metadata.json" \
-            "$HOME/.local/share/aurorae/themes/n0va-glass/metadata.desktop" \
-            "$HOME/.local/share/color-schemes/N0vaGlassDark.colors"
+            "$HOME/.ssh/allowed_signers"
           do
             if [ -e "$target" ]; then
               echo "✔ $target"

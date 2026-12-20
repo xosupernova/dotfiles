@@ -141,28 +141,17 @@ run = "fnox edit --file ~/.ssh/config && mise dotfiles apply ~/.ssh/config"
 [tasks."ssh:hosts"]
 description = "List configured SSH host aliases from ~/.ssh/config"
 run = "awk '/^Host / && $2 !~ /[*?]/ {print $2}' ~/.ssh/config"
+run_windows = 'powershell -NoProfile -Command "Select-String -Path \"$HOME\\.ssh\\config\" -Pattern \"^Host\\s+([^\\s*?]+)\" | ForEach-Object { $_.Matches.Groups[1].Value }"'
 
 [tasks."tabby:save"]
 description = "Re-encrypt local Tabby config.yaml into fnox/config.toml"
-run = """
-if [ -n "${APPDATA:-}" ] && [ -f "$APPDATA/Tabby/config.yaml" ]; then
-    fnox set --file ~/.config/tabby/config.yaml --from-file "$APPDATA/Tabby/config.yaml"
-else
-    fnox set --file ~/.config/tabby/config.yaml
-fi
-"""
+run = "fnox set --file ~/.config/tabby/config.yaml"
+run_windows = 'fnox set --file ~/.config/tabby/config.yaml --from-file "%APPDATA%\Tabby\config.yaml"'
 
 [tasks."tabby:apply-win"]
 description = "Decrypt Tabby config.yaml to %APPDATA%\\Tabby\\config.yaml on Windows"
-run = """
-if [ -n "${APPDATA:-}" ]; then
-    mkdir -p "$APPDATA/Tabby"
-    fnox files write ~/.config/tabby/config.yaml
-    cp ~/.config/tabby/config.yaml "$APPDATA/Tabby/config.yaml"
-else
-    echo "Not on Windows (APPDATA unset); use 'mise dotfiles apply ~/.config/tabby/config.yaml' on Linux."
-fi
-"""
+run = 'echo "Not on Windows; use mise dotfiles apply ~/.config/tabby/config.yaml on Linux."'
+run_windows = 'fnox files write ~/.config/tabby/config.yaml && if not exist "%APPDATA%\Tabby" mkdir "%APPDATA%\Tabby" && copy /Y "%USERPROFILE%\.config\tabby\config.yaml" "%APPDATA%\Tabby\config.yaml"'
 
 [tasks."desktop:setup"]
 description = "Install optional CachyOS/Arch desktop apps and enable Syncthing"

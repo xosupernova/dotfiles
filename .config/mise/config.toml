@@ -63,6 +63,7 @@ builtin = "history-watch"
 "~/.local/share/color-schemes/N0vaGlassDark.colors" = { source = "../../theme/color-schemes/N0vaGlassDark.colors", mode = "symlink" }
 "~/.local/share/color-schemes/CatppuccinMochaBlue.colors" = { source = "../../theme/color-schemes/CatppuccinMochaBlue.colors", mode = "symlink" }
 "~/.local/share/icons/cachyos-mocha.svg" = { source = "../../theme/icons/cachyos-mocha.svg", mode = "symlink" }
+"~/.local/share/icons/Papirus-Dark" = { source = "../../theme/icons/Papirus-Dark", mode = "symlink" }
 "~/.local/share/konsole/Catppuccin-Mocha.colorscheme" = { source = "../../konsole/Catppuccin-Mocha.colorscheme", mode = "symlink" }
 
 # Mutable GUI configs tracked in place with versioned local history & rollback
@@ -102,6 +103,22 @@ run = "bash ~/.dotfiles/theme/install-login.sh"
 [tasks."grub:install"]
 description = "Install Catppuccin Mocha GRUB theme and regenerate grub.cfg"
 run = "bash ~/.dotfiles/grub/install.sh"
+
+[tasks."plymouth:install"]
+description = "Install Catppuccin Mocha Plymouth boot splash and rebuild initramfs"
+run = "bash ~/.dotfiles/plymouth/install.sh"
+
+[tasks."theme:folders"]
+description = "Apply Catppuccin Mocha Blue folder icons to Papirus-Dark"
+run = """
+rm -rf /tmp/catppuccin-papirus
+git clone --depth 1 https://github.com/catppuccin/papirus-folders.git /tmp/catppuccin-papirus
+sudo cp -r /tmp/catppuccin-papirus/src/* /usr/share/icons/Papirus/
+curl -fsSL https://raw.githubusercontent.com/PapirusDevelopmentTeam/papirus-folders/master/papirus-folders -o /tmp/catppuccin-papirus/papirus-folders
+chmod +x /tmp/catppuccin-papirus/papirus-folders
+sudo /tmp/catppuccin-papirus/papirus-folders -C cat-mocha-blue --theme Papirus-Dark
+rm -rf /tmp/catppuccin-papirus
+"""
 
 [tasks."thunderbird:theme"]
 description = "Install Catppuccin Mocha theme XPI into local Thunderbird profile(s)"
@@ -161,7 +178,7 @@ run_windows = 'fnox files write ~/.config/tabby/config.yaml && if not exist "%AP
 description = "Install optional CachyOS/Arch desktop apps and enable Syncthing"
 run = """
 if command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --needed --noconfirm fastfetch imagemagick chafa spotify-launcher spicetify-cli syncthing
+    sudo pacman -S --needed --noconfirm fastfetch imagemagick chafa git-delta papirus-icon-theme spotify-launcher spicetify-cli syncthing
     systemctl --user enable --now syncthing
 else
     echo "desktop:setup targets Arch/CachyOS (pacman)."

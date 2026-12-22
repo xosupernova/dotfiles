@@ -5,7 +5,7 @@ widgetStyle=Breeze
 ColorScheme=N0vaGlassDark
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=Papirus-Dark
 
 [plasmarc][Theme]
 name=n0va-glass
@@ -14,7 +14,7 @@ name=n0va-glass
 Image=CachyOS-North
 
 [kcminputrc][Mouse]
-cursorTheme=capitaine-cursors
+cursorTheme=catppuccin-mocha-blue-cursors
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.breeze

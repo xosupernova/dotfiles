@@ -62,6 +62,9 @@ Built to work cleanly on both **CachyOS / Arch KDE Plasma 6 workstations** and *
 ├── grub/
 │   ├── themes/catppuccin-mocha/   # Catppuccin Mocha GRUB boot theme
 │   └── install.sh                 # Installs theme & regenerates /boot/grub/grub.cfg
+├── plymouth/
+│   ├── themes/catppuccin-mocha/   # Catppuccin Mocha Plymouth boot splash
+│   └── install.sh                 # Installs theme & rebuilds initramfs
 ├── spicetify/Themes/catppuccin/   # Official Catppuccin Mocha Spotify theme (+ slider fix)
 ├── thunderbird/
 │   ├── extensions/                # catppuccin-mocha-blue Thunderbird XPI theme
@@ -137,6 +140,8 @@ Because `.config/mise/config.toml` is linked to `~/.config/mise/config.toml`, th
 | `mise run theme:install-login` | Install Mocha themes, cursors, wallpapers & monitor priority for `plasma-login-manager` |
 | `mise run theme:cursors` | Download & install `catppuccin-mocha-{blue,dark}-cursors` to `~/.local/share/icons` |
 | `mise run grub:install` | Install Catppuccin Mocha GRUB theme & regenerate `/boot/grub/grub.cfg` |
+| `mise run plymouth:install` | Install Catppuccin Mocha Plymouth boot splash & rebuild initramfs |
+| `mise run theme:folders` | Apply Catppuccin Mocha Blue folder icons to `Papirus-Dark` |
 | `mise run spotify:theme` | Configure Spicetify for `spotify-launcher` and apply Catppuccin Mocha |
 | `mise run thunderbird:theme` | Install `catppuccin-mocha-blue` XPI into local Thunderbird profile(s) |
 | `mise run fetch:setup` | Configure Spotify Web API credentials for `fetch_spotify.sh` |
@@ -148,11 +153,10 @@ Because `.config/mise/config.toml` is linked to `~/.config/mise/config.toml`, th
 
 | Layer | Components |
 | --- | --- |
-| **Boot & Login** | GRUB (`grub/themes/catppuccin-mocha`), `plasma-login-manager` (`theme/install-login.sh` + 5K Mocha wallpapers) |
-| **Desktop (KDE Plasma 6)** | `n0va-glass` frosted-glass Plasma Style, `N0vaGlassDark` & `CatppuccinMochaBlue` color schemes, `CatppuccinMocha-Modern` Aurorae, Mocha cursors |
-| **Terminals & Editors** | Konsole, Tabby (`fnox`), VSCodium (`mode = "track"`), `micro`, `nano` |
-| **Desktop Apps** | Spotify (Spicetify Catppuccin Mocha), Thunderbird (`catppuccin-mocha-blue` XPI) |
-| **Shell & CLI** | Zsh syntax highlighting, Starship, Fastfetch (+ Spotify now-playing), `fzf`, `bat`, `btop`, `eza`, `yazi` |
+| **Boot & Login** | GRUB (`grub/themes/catppuccin-mocha`), Plymouth (`plymouth/themes/catppuccin-mocha`), `plasma-login-manager` (`theme/install-login.sh` + 5K Mocha wallpapers) |
+| **Desktop (KDE Plasma 6)** | `n0va-glass` frosted-glass Plasma Style, `N0vaGlassDark` & `CatppuccinMochaBlue` color schemes, `Papirus-Dark` + Mocha Blue folders, Mocha CachyOS Start icon, Mocha cursors |
+| **Terminals, Shell & Editors** | Konsole, Tabby (`fnox`), VSCodium (`mode = "track"`), `micro`, `nano`, Zsh syntax highlighting, Starship, Fastfetch (+ Spotify now-playing), `fzf`, `git-delta`, `bat`, `btop`, `eza`, `yazi` |
+| **Desktop Apps** | Spotify (Spicetify Catppuccin Mocha Blue), Thunderbird (`catppuccin-mocha-blue` XPI) |
 
 ---
 

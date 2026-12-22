@@ -96,7 +96,7 @@
 :root .Root__now-playing-bar .progress-bar {
   --bg-color: var(--spice-surface1);
   --fg-color: var(--spice-text);
-  --is-active-fg-color: var(--spice-mauve);
+  --is-active-fg-color: var(--spice-blue);
 }
 :root .Root__now-playing-bar .x-progressBar-progressBarBg {
   background-color: var(--spice-surface1);
@@ -106,7 +106,7 @@
 }
 :root .Root__now-playing-bar .progress-bar:hover .x-progressBar-fillColor,
 :root .Root__now-playing-bar .playback-progressbar-isInteractive:focus-within .x-progressBar-fillColor {
-  background-color: var(--spice-mauve);
+  background-color: var(--spice-blue);
 }
 
 :root .Root__right-sidebar .Button-textSubdued-sm-16-buttonTertiary-condensed-useBrowserDefaultFocusStyle {

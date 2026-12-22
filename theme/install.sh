@@ -25,13 +25,18 @@ XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 PLASMA_DATA_DIR="$XDG_DATA_HOME/plasma"
 DESKTOPTHEME_DST="$PLASMA_DATA_DIR/desktoptheme/n0va-glass"
 LOOKANDFEEL_DST="$PLASMA_DATA_DIR/look-and-feel/dev.n0va.glass"
+CATPPUCCIN_LNF_DST="$PLASMA_DATA_DIR/look-and-feel/Catppuccin-Mocha-Blue"
 AURORAE_DST="$XDG_DATA_HOME/aurorae/themes/n0va-glass"
 COLORSCHEME_DST="$XDG_DATA_HOME/color-schemes/N0vaGlassDark.colors"
+START_ICON_DST="$XDG_DATA_HOME/icons/cachyos-mocha.svg"
+START_ICON_HICOLOR_DST="$XDG_DATA_HOME/icons/hicolor/scalable/apps/cachyos-mocha.svg"
 
 DESKTOPTHEME_SRC="$THEME_DIR/desktoptheme/n0va-glass"
 LOOKANDFEEL_SRC="$THEME_DIR/look-and-feel/dev.n0va.glass"
+CATPPUCCIN_LNF_SRC="$THEME_DIR/look-and-feel/Catppuccin-Mocha-Blue"
 AURORAE_SRC="$THEME_DIR/aurorae/n0va-glass"
 COLORSCHEME_SRC="$THEME_DIR/color-schemes/N0vaGlassDark.colors"
+START_ICON_SRC="$THEME_DIR/icons/cachyos-mocha.svg"
 
 MODE="symlink"
 APPLY_MODE="none"
@@ -112,7 +117,8 @@ clear_plasma_cache() {
     removed=0
     for cache_file in \
         "$XDG_CACHE_HOME"/plasma_theme_n0va-glass*.kcache \
-        "$XDG_CACHE_HOME"/plasma-svgelements-n0va-glass*; do
+        "$XDG_CACHE_HOME"/plasma-svgelements-n0va-glass* \
+        "$XDG_CACHE_HOME"/icon-cache.kcache; do
         if [ -e "$cache_file" ]; then
             rm -f "$cache_file"
             removed=1
@@ -150,6 +156,98 @@ apply_window_decoration() {
     fi
 }
 
+apply_ksplash() {
+    XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+    mkdir -p "$XDG_CONFIG_HOME"
+    info "Applying Catppuccin Mocha KDE Splash Screen (Catppuccin-Mocha-Blue)..."
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+        kwriteconfig6 --file "$XDG_CONFIG_HOME/ksplashrc" --group KSplash --key Engine KSplashQML || true
+        kwriteconfig6 --file "$XDG_CONFIG_HOME/ksplashrc" --group KSplash --key Theme Catppuccin-Mocha-Blue || true
+    else
+        cat > "$XDG_CONFIG_HOME/ksplashrc" <<'EOF'
+[KSplash]
+Engine=KSplashQML
+Theme=Catppuccin-Mocha-Blue
+EOF
+    fi
+    success "KDE Splash Screen set to Catppuccin-Mocha-Blue."
+}
+
+apply_kickoff_icon() {
+    XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+    APPLETS_RC="$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
+    if [ ! -f "$APPLETS_RC" ]; then
+        return 0
+    fi
+    if ! command -v python3 >/dev/null 2>&1; then
+        return 0
+    fi
+
+    info "Setting Kickoff Start button icon to cachyos-mocha..."
+    python3 - "$APPLETS_RC" <<'PY'
+import pathlib, re, sys
+
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+lines = text.splitlines()
+
+kickoff_sections = []
+current = None
+for line in lines:
+    s = line.strip()
+    if s.startswith("[") and s.endswith("]"):
+        current = s
+    elif current and s == "plugin=org.kde.plasma.kickoff":
+        kickoff_sections.append(current)
+
+if not kickoff_sections:
+    sys.exit(0)
+
+changed = False
+for sec in kickoff_sections:
+    gen_header = f"{sec}[Configuration][General]"
+    idx = None
+    for i, line in enumerate(lines):
+        if line.strip() == gen_header:
+            idx = i
+            break
+    if idx is not None:
+        end = len(lines)
+        for j in range(idx + 1, len(lines)):
+            if lines[j].strip().startswith("["):
+                end = j
+                break
+        icon_idx = None
+        for j in range(idx + 1, end):
+            if re.match(r"^icon\s*=", lines[j].strip()):
+                icon_idx = j
+                break
+        if icon_idx is not None:
+            if lines[icon_idx].strip() != "icon=cachyos-mocha":
+                lines[icon_idx] = "icon=cachyos-mocha"
+                changed = True
+        else:
+            lines.insert(idx + 1, "icon=cachyos-mocha")
+            changed = True
+    else:
+        # Insert after the kickoff section
+        sec_idx = lines.index(sec)
+        end = len(lines)
+        for j in range(sec_idx + 1, len(lines)):
+            if lines[j].strip().startswith("["):
+                end = j
+                break
+        lines.insert(end, "")
+        lines.insert(end + 1, gen_header)
+        lines.insert(end + 2, "icon=cachyos-mocha")
+        changed = True
+
+if changed:
+    path.write_text("\n".join(lines) + "\n")
+PY
+    success "Start button icon set to cachyos-mocha."
+}
+
 apply_theme() {
     if [ "$APPLY_MODE" = "style" ]; then
         if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
@@ -165,6 +263,8 @@ apply_theme() {
         fi
 
         apply_window_decoration
+        apply_ksplash
+        apply_kickoff_icon
     elif [ "$APPLY_MODE" = "global" ]; then
         if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
             info "Applying Global Theme: dev.n0va.glass..."
@@ -177,6 +277,8 @@ apply_theme() {
         fi
 
         apply_window_decoration
+        apply_ksplash
+        apply_kickoff_icon
     fi
 }
 
@@ -233,8 +335,13 @@ patch_control_station() {
 
 install_entry "$DESKTOPTHEME_SRC" "$DESKTOPTHEME_DST" "Plasma Style (n0va-glass)"
 install_entry "$LOOKANDFEEL_SRC" "$LOOKANDFEEL_DST" "Global Theme (dev.n0va.glass)"
+[ -d "$CATPPUCCIN_LNF_SRC" ] && install_entry "$CATPPUCCIN_LNF_SRC" "$CATPPUCCIN_LNF_DST" "Look-and-Feel / Splash (Catppuccin-Mocha-Blue)"
 install_entry "$AURORAE_SRC" "$AURORAE_DST" "Aurorae Window Decoration (n0va-glass)"
 install_entry "$COLORSCHEME_SRC" "$COLORSCHEME_DST" "Color Scheme (N0vaGlassDark)"
+if [ -f "$START_ICON_SRC" ]; then
+    install_entry "$START_ICON_SRC" "$START_ICON_DST" "Start Icon (cachyos-mocha)"
+    install_entry "$START_ICON_SRC" "$START_ICON_HICOLOR_DST" "Start Icon hicolor (cachyos-mocha)"
+fi
 patch_control_station
 clear_plasma_cache
 apply_theme

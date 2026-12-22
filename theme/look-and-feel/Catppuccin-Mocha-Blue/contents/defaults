@@ -16,4 +16,5 @@ BorderSizeAuto=false
 name=default
 
 [KSplash]
-Theme=Catppuccin-Mocha-Blue-splash
+Engine=KSplashQML
+Theme=Catppuccin-Mocha-Blue

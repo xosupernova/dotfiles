@@ -63,6 +63,7 @@ builtin = "history-watch"
 "~/.local/share/color-schemes/N0vaGlassDark.colors" = { source = "../../theme/color-schemes/N0vaGlassDark.colors", mode = "symlink" }
 "~/.local/share/color-schemes/CatppuccinMochaBlue.colors" = { source = "../../theme/color-schemes/CatppuccinMochaBlue.colors", mode = "symlink" }
 "~/.local/share/icons/cachyos-mocha.svg" = { source = "../../theme/icons/cachyos-mocha.svg", mode = "symlink" }
+"~/.local/share/icons/hicolor/scalable/apps/cachyos-mocha.svg" = { source = "../../theme/icons/cachyos-mocha.svg", mode = "symlink" }
 "~/.local/share/icons/Papirus-Dark" = { source = "../../theme/icons/Papirus-Dark", mode = "symlink" }
 "~/.local/share/konsole/Catppuccin-Mocha.colorscheme" = { source = "../../konsole/Catppuccin-Mocha.colorscheme", mode = "symlink" }
 
@@ -97,7 +98,7 @@ description = "Apply full dev.n0va.glass Global Theme including ultrawide panel 
 run = "sh ~/.dotfiles/theme/install.sh --apply-global"
 
 [tasks."theme:install-login"]
-description = "Install Catppuccin Mocha Plasma theme, colors, and cursors for plasma-login-manager"
+description = "Install Catppuccin Mocha theme, wallpaper, colors, and cursors for SDDM / plasma-login-manager"
 run = "bash ~/.dotfiles/theme/install-login.sh"
 
 [tasks."grub:install"]
@@ -175,10 +176,17 @@ run = 'echo "Not on Windows; use mise dotfiles apply ~/.config/tabby/config.yaml
 run_windows = 'fnox files write ~/.config/tabby/config.yaml && if not exist "%APPDATA%\Tabby" mkdir "%APPDATA%\Tabby" && copy /Y "%USERPROFILE%\.config\tabby\config.yaml" "%APPDATA%\Tabby\config.yaml"'
 
 [tasks."desktop:setup"]
-description = "Install optional CachyOS/Arch desktop apps and enable Syncthing"
+description = "Install optional CachyOS/Arch desktop apps (incl. Tabby) and enable Syncthing"
 run = """
 if command -v pacman >/dev/null 2>&1; then
     sudo pacman -S --needed --noconfirm fastfetch imagemagick chafa git-delta papirus-icon-theme spotify-launcher spicetify-cli syncthing
+    if pacman -Si tabby-bin >/dev/null 2>&1; then
+        sudo pacman -S --needed --noconfirm tabby-bin
+    elif command -v paru >/dev/null 2>&1; then
+        paru -S --needed --noconfirm tabby-bin
+    elif command -v yay >/dev/null 2>&1; then
+        yay -S --needed --noconfirm tabby-bin
+    fi
     systemctl --user enable --now syncthing
 else
     echo "desktop:setup targets Arch/CachyOS (pacman)."

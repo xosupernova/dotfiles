@@ -257,6 +257,7 @@ deploy_dotfiles() {
                 "~/.local/share/color-schemes/N0vaGlassDark.colors" \
                 "~/.local/share/color-schemes/CatppuccinMochaBlue.colors" \
                 "~/.local/share/icons/cachyos-mocha.svg" \
+                "~/.local/share/icons/hicolor/scalable/apps/cachyos-mocha.svg" \
                 "~/.local/share/icons/Papirus-Dark" \
                 "~/.local/share/konsole/Catppuccin-Mocha.colorscheme"
         else

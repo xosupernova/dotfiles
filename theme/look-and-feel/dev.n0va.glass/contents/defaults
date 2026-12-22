@@ -10,6 +10,10 @@ Theme=Papirus-Dark
 [plasmarc][Theme]
 name=n0va-glass
 
+[KSplash]
+Engine=KSplashQML
+Theme=Catppuccin-Mocha-Blue
+
 [Wallpaper]
 Image=CachyOS-North
 

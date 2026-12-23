@@ -39,6 +39,7 @@ builtin = "history-watch"
 "~/.config/yazi" = { source = "../../yazi", mode = "symlink" }
 "~/.config/spicetify/Themes/catppuccin" = { source = "../../spicetify/Themes/catppuccin", mode = "symlink" }
 "~/.config/plasma-workspace/env/kwin_vram.sh" = { source = "../../plasma-env/kwin_vram.sh", mode = "symlink" }
+"~/.config/plasma-workspace/env/ssh_agent.sh" = { source = "../../plasma-env/ssh_agent.sh", mode = "symlink" }
 "~/.config/fnox/config.toml" = { source = "../../fnox/config.toml", mode = "symlink" }
 
 # Cross-OS Git config template & signing profiles (Bitwarden SSH Agent)
@@ -46,8 +47,8 @@ builtin = "history-watch"
 "~/.gitconfig-personal" = { source = "../../git/gitconfig-personal", mode = "symlink" }
 "~/.gitconfig-astralbot" = { source = "../../git/gitconfig-astralbot", mode = "symlink" }
 "~/.ssh/allowed_signers" = { source = "../../git/allowed_signers", mode = "symlink" }
-"~/.ssh/personal-ssh.pub" = { source = "../../git/personal-ssh.pub", mode = "symlink" }
-"~/.ssh/astral-ssh.pub" = { source = "../../git/astral-ssh.pub", mode = "symlink" }
+"~/.ssh/personal-ssh.pub" = { source = "../../git/personal-ssh.pub", mode = "copy", permissions = "0600" }
+"~/.ssh/astral-ssh.pub" = { source = "../../git/astral-ssh.pub", mode = "copy", permissions = "0600" }
 
 # Encrypted secret files (decrypted via fnox + ~/.config/fnox/age.txt)
 "~/.config/fastfetch/spotify.conf" = { mode = "fnox", permissions = "0600" }

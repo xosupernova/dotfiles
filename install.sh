@@ -249,6 +249,7 @@ deploy_dotfiles() {
             mise dotfiles apply --force --yes \
                 "~/.config/spicetify/Themes/catppuccin" \
                 "~/.config/plasma-workspace/env/kwin_vram.sh" \
+                "~/.config/plasma-workspace/env/ssh_agent.sh" \
                 "~/.local/share/plasma/desktoptheme/n0va-glass" \
                 "~/.local/share/plasma/look-and-feel/dev.n0va.glass" \
                 "~/.local/share/plasma/look-and-feel/Catppuccin-Mocha-Blue" \
